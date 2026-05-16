@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escola Botelho Reis - Portal Oficial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #3b82f6;
+            --error-yellow: #fbbf24;
+        }
+
+        body {
+            background-color: #fce4ec; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Estilos do Login */
+        .login-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 2rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .input-container { position: relative; width: 100%; }
+
+        .input-field {
+            background-color: #f3f4f6;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            width: 100%;
+            border: 2px solid transparent;
+            outline: none;
+            transition: all 0.2s;
+            color: #1f2937;
+        }
+
+        .input-error {
+            border-color: var(--error-yellow) !important;
+            background-color: #fffbeb !important;
+        }
+
+        .error-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--error-yellow);
+            display: none;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+            cursor: pointer;
+        }
+
+        .btn-login {
+            background-color: #ffffff;
+            color: var(--primary);
+            font-weight: bold;
+            border-radius: 0.75rem;
+            padding: 0.75rem;
+            width: 100%;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        /* Menu Principal */
+        .menu-card {
+            background: white;
+            border-radius: 1.2rem;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .menu-card:hover { 
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 600px;
+            border-radius: 1.5rem;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .day-cell {
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            position: relative;
+            border: 1px solid #e5e7eb;
+            font-size: 0.75rem;
+            background: white;
+        }
+
+        .day-cell.has-event::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            width: 5px; height: 5px;
+            background: var(--secondary);
+            border-radius: 50%;
+        }
+
+        .hidden-screen { display: none !important; }
+
+        .whatsapp-fab {
+            position: fixed;
+            bottom: 20px; right: 20px;
+            background-color: #25d366;
+            color: white;
+            width: 55px; height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            z-index: 1000;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TELA DE LOGIN -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="login-card w-full max-w-sm p-8 text-white">
+            <div class="text-center mb-8">
+                <div class="inline-block p-4 rounded-full bg-white/20 mb-4">
+                    <i class="fas fa-school text-4xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold tracking-wider">BOTELHO REIS</h1>
+                <p class="text-sm opacity-80">Portal de Gestão Acadêmica</p>
+            </div>
+
+            <div class="space-y-5">
+                <div class="input-container">
+                    <label class="block text-xs uppercase font-bold mb-1 ml-1 opacity-90">Usuário</label>
+                    <input type="text" id="login-user" class="input-field" placeholder="Digite seu login" oninput="clearError(this)">
+                    <i class="fas fa-exclamation-circle error-icon" id="login-user-error-icon"></i>
+                </div>
+                <div class="input-container">
+                    <label class="block text-xs uppercase font-bold mb-1 ml-1 opacity-90">Senha</label>
+                    <input type="password" id="login-pass" class="input-field" placeholder="Digite sua senha" oninput="clearError(this)">
+                    <i class="fas fa-eye toggle-password" id="togglePass" onclick="togglePasswordVisibility()"></i>
+                    <i class="fas fa-exclamation-circle error-icon" id="login-pass-error-icon" style="right: 38px;"></i>
+                </div>
+                <button onclick="handleLogin()" class="btn-login hover:bg-gray-100">Acessar Portal</button>
+                
+                <div class="text-center mt-6">
+                    <button onclick="openModal('solicitar-matricula')" class="text-sm underline opacity-80 hover:opacity-100">
+                        Interessado em estudar conosco? Clique aqui
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TELA DASHBOARD -->
+    <div id="main-menu" class="hidden-screen min-h-screen bg-gray-50 pb-20">
+        <header class="bg-blue-900 text-white p-6 shadow-lg flex justify-between items-center">
+            <div>
+                <h2 class="text-lg font-bold" id="welcome-msg">Bem-vindo</h2>
+                <p class="text-[10px] uppercase tracking-widest opacity-60 font-bold" id="user-role-label">Perfil</p>
+            </div>
+            <button onclick="handleLogout()" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
+                <i class="fas fa-power-off"></i>
+            </button>
+        </header>
+
+        <div id="menu-grid" class="p-6 grid grid-cols-2 gap-4 max-w-4xl mx-auto"></div>
+    </div>
+
+    <!-- MODAL -->
+    <div id="app-modal" class="modal">
+        <div class="modal-content">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 transition-colors">
+                <i class="fas fa-times-circle text-2xl"></i>
+            </button>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <a href="https://wa.me/5500000000000" target="_blank" class="whatsapp-fab">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <script>
+        // --- SISTEMA DE PERSISTÊNCIA ---
+        const STORAGE_KEY = 'BOTELHO_REIS_DB';
+
+        // Dados iniciais padrão
+        const initialDB = {
+            usuarios: [
+                { user: 'admin', pass: 'admin', nome: 'Secretaria', cargo: 'admin' },
+                { 
+                    user: 'aluno', pass: '1234', nome: 'Rhuan Narciso', cargo: 'aluno', 
+                    curso: 'Administração', matricula: '2026-BR01', 
+                    notas: { "Matemática": "9.5", "Gestão": "10.0", "Inglês": "Cursando" } 
+                }
+            ],
+            eventos: {
+                "2026-05-18": { titulo: "Reunião de Pais", info: "No auditório principal às 19h." }
+            },
+            matriculasPendentes: []
+        };
+
+        // Carregar do LocalStorage ou usar inicial
+        let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || initialDB;
+
+        function saveToStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        }
+
+        let isAdmin = false;
+        let loggedUser = null;
+
+        // --- SISTEMA DE ACESSO ---
+        function togglePasswordVisibility() {
+            const passInput = document.getElementById('login-pass');
+            const icon = document.getElementById('togglePass');
+            const isPass = passInput.type === 'password';
+            passInput.type = isPass ? 'text' : 'password';
+            icon.className = isPass ? 'fas fa-eye-slash toggle-password' : 'fas fa-eye toggle-password';
+        }
+
+        function clearError(el) {
+            el.classList.remove('input-error');
+            document.getElementById(el.id + '-error-icon').style.display = 'none';
+        }
+
+        function handleLogin() {
+            const u = document.getElementById('login-user');
+            const p = document.getElementById('login-pass');
+            
+            // Procura o usuário no banco de dados atualizado
+            const userFound = db.usuarios.find(acc => acc.user === u.value && acc.pass === p.value);
+
+            if (userFound) {
+                isAdmin = (userFound.cargo === 'admin');
+                loggedUser = userFound;
+                showDashboard();
+            } else {
+                u.classList.add('input-error');
+                p.classList.add('input-error');
+                document.getElementById('login-user-error-icon').style.display = 'block';
+                document.getElementById('login-pass-error-icon').style.display = 'block';
+            }
+        }
+
+        function showDashboard() {
+            document.getElementById('login-screen').classList.add('hidden-screen');
+            document.getElementById('main-menu').classList.remove('hidden-screen');
+            document.getElementById('welcome-msg').innerText = `Olá, ${loggedUser.nome}`;
+            document.getElementById('user-role-label').innerText = isAdmin ? "Painel Administrativo" : "Área do Aluno";
+            renderMenu();
+        }
+
+        function handleLogout() {
+            // Apenas reseta as variáveis de sessão e volta para o login sem recarregar a página inteira
+            isAdmin = false;
+            loggedUser = null;
+            document.getElementById('login-user').value = "";
+            document.getElementById('login-pass').value = "";
+            document.getElementById('main-menu').classList.add('hidden-screen');
+            document.getElementById('login-screen').classList.remove('hidden-screen');
+        }
+
+        // --- RENDERIZAÇÃO ---
+        function renderMenu() {
+            const grid = document.getElementById('menu-grid');
+            grid.innerHTML = "";
+
+            const menus = isAdmin ? [
+                { id: 'gerir-alunos', label: 'Gerir Alunos', icon: 'fa-users-cog', color: 'text-blue-600' },
+                { id: 'lancar-notas', label: 'Lançar Notas', icon: 'fa-edit', color: 'text-green-600' },
+                { id: 'calendario-adm', label: 'Calendário ADM', icon: 'fa-calendar-check', color: 'text-purple-600' },
+                { id: 'matriculas-agenda', label: 'Agenda Matrículas', icon: 'fa-list-alt', color: 'text-teal-600' }
+            ] : [
+                { id: 'carteirinha', label: 'Carteirinha', icon: 'fa-id-card', color: 'text-blue-500' },
+                { id: 'notas-aluno', label: 'Minhas Notas', icon: 'fa-chart-line', color: 'text-green-500' },
+                { id: 'calendario-aluno', label: 'Calendário', icon: 'fa-calendar-alt', color: 'text-purple-500' },
+                { id: 'biblioteca', label: 'Biblioteca', icon: 'fa-book-reader', color: 'text-orange-500' }
+            ];
+
+            menus.forEach(m => {
+                grid.innerHTML += `
+                    <div class="menu-card" onclick="openModal('${m.id}')">
+                        <i class="fas ${m.icon} text-3xl ${m.color} mb-3"></i>
+                        <p class="font-bold text-gray-700 text-[10px] uppercase tracking-tighter">${m.label}</p>
+                    </div>`;
+            });
+        }
+
+        function openModal(id) {
+            const body = document.getElementById('modal-body');
+            body.innerHTML = "";
+            document.getElementById('app-modal').style.display = 'flex';
+
+            switch(id) {
+                case 'gerir-alunos': renderGerirAlunos(body); break;
+                case 'lancar-notas': renderLancarNotas(body); break;
+                case 'calendario-adm': renderCalendario(body, true); break;
+                case 'matriculas-agenda': renderMatriculasAgenda(body); break;
+                case 'carteirinha': renderCarteirinha(body); break;
+                case 'notas-aluno': renderNotasAluno(body); break;
+                case 'calendario-aluno': renderCalendario(body, false); break;
+                case 'biblioteca': renderBiblioteca(body); break;
+                case 'solicitar-matricula': renderFormSolicitacao(body); break;
+            }
+        }
+
+        function closeModal() { document.getElementById('app-modal').style.display = 'none'; }
+
+        // --- ADMIN: GERIR ALUNOS ---
+        function renderGerirAlunos(container) {
+            container.innerHTML = `
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold text-blue-900">Gestão de Alunos</h2>
+                    <button onclick="formNovoAluno()" class="bg-blue-600 text-white px-3 py-2 rounded-lg text-[10px] font-bold">+ MATRICULAR</button>
+                </div>
+                <div class="space-y-3">
+                    ${db.usuarios.filter(u => u.cargo === 'aluno').map(a => `
+                        <div class="p-4 bg-gray-50 border rounded-xl flex justify-between items-center">
+                            <div>
+                                <p class="font-bold text-sm text-gray-800">${a.nome}</p>
+                                <p class="text-[10px] text-gray-400">Login: ${a.user} | Mat: ${a.matricula}</p>
+                            </div>
+                            <button onclick="excluirAluno('${a.user}')" class="text-red-400 p-2"><i class="fas fa-trash"></i></button>
+                        </div>
+                    `).join('')}
+                </div>`;
+        }
+
+        function formNovoAluno() {
+            document.getElementById('modal-body').innerHTML = `
+                <button onclick="openModal('gerir-alunos')" class="text-blue-600 text-xs mb-4"><i class="fas fa-arrow-left"></i> Voltar</button>
+                <h3 class="font-bold text-lg mb-4 text-blue-900 border-b pb-2">Nova Matrícula</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label class="text-[10px] font-bold text-gray-400 uppercase">Nome Completo</label>
+                        <input type="text" id="n-nome" class="w-full p-3 border rounded-xl bg-gray-50 text-sm">
+                    </div>
+                    <div class="p-4 bg-blue-50 rounded-2xl border border-blue-100">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="text-[9px] text-blue-600 font-bold uppercase">Usuário/Login</label>
+                                <input type="text" id="n-user" class="w-full p-2 border rounded-lg text-xs bg-white">
+                            </div>
+                            <div>
+                                <label class="text-[9px] text-blue-600 font-bold uppercase">Senha</label>
+                                <input type="text" id="n-pass" class="w-full p-2 border rounded-lg text-xs bg-white">
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="confirmarNovoAluno()" class="w-full bg-green-600 text-white p-4 rounded-xl font-bold uppercase tracking-widest text-sm shadow-md">Criar Conta</button>
+                </div>`;
+        }
+
+        function confirmarNovoAluno() {
+            const n = document.getElementById('n-nome').value;
+            const u = document.getElementById('n-user').value;
+            const p = document.getElementById('n-pass').value;
+
+            if(!n || !u || !p) return alert("Preencha todos os campos!");
+
+            db.usuarios.push({
+                user: u, pass: p, nome: n, cargo: 'aluno', curso: 'Geral',
+                matricula: '2026-BR' + Math.floor(Math.random()*900 + 100),
+                notas: { "Matemática": "Cursando", "Gestão": "Cursando", "Inglês": "Cursando" }
+            });
+
+            saveToStorage(); // SALVA NO NAVEGADOR
+            alert("Cadastro realizado!");
+            openModal('gerir-alunos');
+        }
+
+        function excluirAluno(user) {
+            if(confirm("Deseja remover este aluno?")) {
+                db.usuarios = db.usuarios.filter(u => u.user !== user);
+                saveToStorage();
+                openModal('gerir-alunos');
+            }
+        }
+
+        // --- LANÇAR NOTAS ---
+        function renderLancarNotas(container) {
+            container.innerHTML = `
+                <h2 class="text-xl font-bold mb-4 text-green-800 border-b pb-2">Notas</h2>
+                <div class="space-y-2">
+                    ${db.usuarios.filter(u => u.cargo === 'aluno').map(a => `
+                        <div onclick="formNotasAluno('${a.user}')" class="p-4 bg-white border rounded-xl flex justify-between items-center cursor-pointer">
+                            <span class="font-bold text-sm text-gray-700">${a.nome}</span>
+                            <i class="fas fa-edit text-green-400"></i>
+                        </div>
+                    `).join('')}
+                </div>`;
+        }
+
+        function formNotasAluno(user) {
+            const a = db.usuarios.find(u => u.user === user);
+            const body = document.getElementById('modal-body');
+            body.innerHTML = `
+                <button onclick="openModal('lancar-notas')" class="text-blue-600 text-xs mb-4"><i class="fas fa-arrow-left"></i> Voltar</button>
+                <h3 class="font-bold mb-6 text-gray-800">Notas: ${a.nome}</h3>
+                <div class="space-y-4">
+                    ${Object.keys(a.notas).map(disc => `
+                        <div class="flex items-center justify-between gap-4 border-b pb-3">
+                            <span class="text-xs font-bold text-gray-600 uppercase w-32">${disc}</span>
+                            <select onchange="updateNotaDB('${user}', '${disc}', this.value)" class="p-2 border rounded-lg text-xs bg-gray-50">
+                                <option value="Cursando" ${a.notas[disc]==='Cursando'?'selected':''}>Cursando</option>
+                                ${[...Array(11).keys()].map(n => `<option value="${n}.0" ${a.notas[disc]==n+'.0'?'selected':''}>${n}.0</option>`).join('')}
+                            </select>
+                        </div>
+                    `).join('')}
+                </div>`;
+        }
+
+        function updateNotaDB(user, disc, val) {
+            const a = db.usuarios.find(u => u.user === user);
+            a.notas[disc] = val;
+            saveToStorage(); // SALVA NO NAVEGADOR
+        }
+
+        // --- ALUNO: CARTEIRINHA ---
+        function renderCarteirinha(container) {
+            container.innerHTML = `
+                <h2 class="text-xl font-bold mb-4 text-blue-900">Carteira Digital</h2>
+                <div class="bg-blue-800 text-white p-6 rounded-3xl relative overflow-hidden shadow-2xl">
+                    <div class="flex items-center gap-4 mb-10">
+                        <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center border-2 border-white/30">
+                            <i class="fas fa-user-graduate text-3xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg">${loggedUser.nome}</h3>
+                            <p class="text-[9px] uppercase tracking-widest opacity-60">RA: ${loggedUser.matricula}</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-3 w-40 h-40 mx-auto rounded-xl">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${loggedUser.matricula}" class="w-full">
+                    </div>
+                    <div class="mt-8 pt-4 border-t border-white/20 flex justify-between items-center text-[10px] font-bold">
+                        <span>ESTUDANTE VÁLIDO</span>
+                        <span>2026/02</span>
+                    </div>
+                </div>`;
+        }
+
+        // --- NOTAS (ALUNO) ---
+        function renderNotasAluno(container) {
+            container.innerHTML = `
+                <h2 class="text-xl font-bold mb-6 text-green-800 border-b pb-2">Meu Desempenho</h2>
+                <div class="space-y-4">
+                    ${Object.entries(loggedUser.notas).map(([disc, valor]) => `
+                        <div class="flex justify-between items-center p-4 bg-white rounded-xl shadow-sm border">
+                            <span class="text-sm font-bold text-gray-600 uppercase">${disc}</span>
+                            <span class="font-black text-lg">${valor}</span>
+                        </div>
+                    `).join('')}
+                </div>`;
+        }
+
+        // --- CALENDÁRIO ---
+        function renderCalendario(container, canEdit) {
+            container.innerHTML = `
+                <h2 class="text-xl font-bold mb-4 text-purple-900">Agenda - Maio</h2>
+                <div class="grid grid-cols-7 gap-1 text-center font-bold text-[9px] mb-2 opacity-50">
+                    <div>D</div><div>S</div><div>T</div><div>Q</div><div>Q</div><div>S</div><div>S</div>
+                </div>
+                <div class="grid grid-cols-7 gap-1" id="cal-grid-render"></div>
+                <div id="event-info-box" class="mt-6 p-5 rounded-2xl hidden"></div>`;
+
+            const grid = document.getElementById('cal-grid-render');
+            for(let i=1; i<=31; i++) {
+                const dateKey = `2026-05-${i.toString().padStart(2, '0')}`;
+                const hasEv = db.eventos[dateKey];
+                const cell = document.createElement('div');
+                cell.className = `day-cell ${hasEv ? 'bg-purple-100 border-purple-300 font-bold has-event' : ''}`;
+                cell.innerText = i;
+                cell.onclick = () => showEvent(dateKey, i, canEdit);
+                grid.appendChild(cell);
+            }
+        }
+
+        function showEvent(date, dia, canEdit) {
+            const box = document.getElementById('event-info-box');
+            box.classList.remove('hidden');
+            const ev = db.eventos[date];
+
+            if(canEdit) {
+                box.className = "mt-6 p-5 bg-gray-100 border rounded-2xl";
+                box.innerHTML = `
+                    <h4 class="font-bold text-sm mb-3">Evento Dia ${dia}</h4>
+                    <input type="text" id="ev-t" class="w-full p-2 text-sm border rounded mb-2" value="${ev?ev.titulo:''}" placeholder="Título">
+                    <textarea id="ev-i" class="w-full p-2 text-xs border rounded mb-3" placeholder="Informações">${ev?ev.info:''}</textarea>
+                    <div class="flex gap-2">
+                        <button onclick="saveEvent('${date}')" class="bg-purple-600 text-white px-4 py-2 rounded-lg text-xs font-bold">Salvar</button>
+                        ${ev ? `<button onclick="delEvent('${date}')" class="bg-red-500 text-white px-4 py-2 rounded-lg text-xs font-bold">Excluir</button>` : ''}
+                    </div>`;
+            } else {
+                box.className = "mt-6 p-5 bg-white border border-purple-100 rounded-2xl";
+                box.innerHTML = ev ? `
+                    <h4 class="font-bold text-purple-900 text-lg">${ev.titulo}</h4>
+                    <p class="text-sm text-gray-600 mt-1">${ev.info}</p>` 
+                : `<p class="text-sm text-gray-400 italic">Sem eventos para hoje.</p>`;
+            }
+        }
+
+        function saveEvent(d) {
+            const t = document.getElementById('ev-t').value;
+            const i = document.getElementById('ev-i').value;
+            if(!t) return;
+            db.eventos[d] = { titulo: t, info: i };
+            saveToStorage();
+            openModal('calendario-adm');
+        }
+
+        function delEvent(d) { 
+            delete db.eventos[d]; 
+            saveToStorage();
+            openModal('calendario-adm'); 
+        }
+
+        function renderFormSolicitacao(container) {
+            container.innerHTML = `
+                <h2 class="text-xl font-bold mb-4 text-blue-900">Solicitar Matrícula</h2>
+                <div class="space-y-4">
+                    <input type="text" id="v-nome" placeholder="Seu Nome" class="w-full p-4 border rounded-xl bg-gray-50 text-sm">
+                    <button onclick="sendSolicitacao()" class="w-full bg-blue-600 text-white p-4 rounded-xl font-bold uppercase text-sm">Enviar</button>
+                </div>`;
+        }
+
+        function sendSolicitacao() {
+            const n = document.getElementById('v-nome').value;
+            if(!n) return;
+            db.matriculasPendentes.push({ nome: n, data: '2026-05-20' });
+            saveToStorage();
+            alert("Enviado!");
+            closeModal();
+        }
+
+        function renderMatriculasAgenda(container) {
+            container.innerHTML = `
+                <h2 class="text-xl font-bold mb-4 text-teal-800">Agenda</h2>
+                <div class="space-y-3">
+                    ${db.matriculasPendentes.map(s => `
+                        <div class="p-4 bg-teal-50 border rounded-xl">
+                            <p class="font-bold text-sm text-teal-900">${s.nome}</p>
+                        </div>
+                    `).join('')}
+                </div>`;
+        }
+
+        function renderBiblioteca(container) {
+            container.innerHTML = `
+                <h2 class="text-xl font-bold mb-4 text-orange-600">Biblioteca</h2>
+                <div class="p-4 bg-gray-50 border rounded-xl flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium">Apostila de Administração.pdf</span>
+                    <button class="bg-orange-500 text-white px-3 py-1 rounded-lg text-[10px]">VER</button>
+                </div>`;
+        }
+    </script>
+</body>
+</html>
