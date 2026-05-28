@@ -14,13 +14,13 @@
         }
 
         body {
-            background-color: #fce4ec; 
+            background-color: #fcf6f8; 
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             margin: 0;
             overflow-x: hidden;
         }
 
-        /* Estilos do Login */
+        /* Card de Login */
         .login-card {
             background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
             border-radius: 2rem;
@@ -74,7 +74,7 @@
             text-transform: uppercase;
         }
 
-        /* Menu Principal */
+        /* Menus do Dashboard */
         .menu-card {
             background: white;
             border-radius: 1.2rem;
@@ -94,7 +94,7 @@
             box-shadow: 0 8px 15px rgba(0,0,0,0.1);
         }
 
-        /* Modal */
+        /* Modal customizado */
         .modal {
             display: none;
             position: fixed;
@@ -110,7 +110,7 @@
         .modal-content {
             background: white;
             width: 100%;
-            max-width: 600px;
+            max-width: 650px;
             border-radius: 1.5rem;
             max-height: 90vh;
             overflow-y: auto;
@@ -118,6 +118,7 @@
             position: relative;
         }
 
+        /* Células da frequência e calendários */
         .day-cell {
             aspect-ratio: 1 / 1;
             display: flex;
@@ -135,31 +136,92 @@
             content: '';
             position: absolute;
             bottom: 4px;
-            width: 5px; height: 5px;
-            background: var(--secondary);
+            width: 6px; height: 6px;
+            background: #9333ea;
             border-radius: 50%;
         }
 
         .hidden-screen { display: none !important; }
 
-        .whatsapp-fab {
-            position: fixed;
-            bottom: 20px; right: 20px;
-            background-color: #25d366;
-            color: white;
-            width: 55px; height: 55px;
+        /* Custom Swipe CSS */
+        .swipe-container {
+            position: relative;
+            background-color: #e5e7eb;
+            border-radius: 9999px;
+            height: 56px;
+            width: 100%;
+            overflow: hidden;
+            user-select: none;
+        }
+        .swipe-btn {
+            position: absolute;
+            left: 4px;
+            top: 4px;
+            height: 48px;
+            width: 48px;
+            background-color: var(--primary);
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 28px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-            z-index: 1000;
-            text-decoration: none;
+            color: white;
+            cursor: grab;
+            transition: left 0.1s ease-out;
+            z-index: 10;
         }
+        .swipe-btn:active {
+            cursor: grabbing;
+        }
+        .swipe-text {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            font-weight: bold;
+            color: #4b5563;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Notificação customizada do sistema */
+        #system-notification {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            border-radius: 1rem;
+            animation: slideDown 0.3s ease-out;
+        }
+        @keyframes slideDown {
+            from { top: -50px; opacity: 0; }
+            to { top: 20px; opacity: 1; }
+        }
+
+        /* Cores do Calendário de Frequência */
+        .freq-presente { background-color: #10b981 !important; color: white !important; } /* Verde */
+        .freq-falta { background-color: #ef4444 !important; color: white !important; }    /* Vermelho */
+        .freq-atestado { background-color: #eab308 !important; color: white !important; } /* Amarelo */
+        .freq-futuro { background-color: #e5e7eb !important; color: #9ca3af !important; }  /* Cinza */
     </style>
 </head>
 <body>
+
+    <!-- NOTIFICAÇÃO PERSONALIZADA -->
+    <div id="system-notification" class="bg-white border-l-4 border-blue-600 p-4 max-w-sm w-full flex items-center justify-between gap-3 mx-4">
+        <div class="flex items-center gap-3">
+            <span id="notif-icon" class="text-blue-600 text-xl"><i class="fas fa-info-circle"></i></span>
+            <p id="notif-text" class="text-xs font-semibold text-gray-700"></p>
+        </div>
+        <button onclick="closeNotification()" class="text-gray-400 hover:text-gray-600 text-sm">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
 
     <!-- TELA DE LOGIN -->
     <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
@@ -188,7 +250,7 @@
                 
                 <div class="text-center mt-6">
                     <button onclick="openModal('solicitar-matricula')" class="text-sm underline opacity-80 hover:opacity-100">
-                        Interessado em estudar conosco? Clique aqui
+                        Não tenho cadastro? Agendar Matrícula
                     </button>
                 </div>
             </div>
@@ -207,45 +269,195 @@
             </button>
         </header>
 
-        <div id="menu-grid" class="p-6 grid grid-cols-2 gap-4 max-w-4xl mx-auto"></div>
+        <div id="menu-grid" class="p-6 grid grid-cols-2 sm:grid-cols-3 gap-4 max-w-4xl mx-auto font-bold text-gray-700"></div>
     </div>
 
-    <!-- MODAL -->
+    <!-- MODAL DO SISTEMA -->
     <div id="app-modal" class="modal">
         <div class="modal-content">
-            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 transition-colors">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 transition-colors z-50">
                 <i class="fas fa-times-circle text-2xl"></i>
             </button>
             <div id="modal-body"></div>
         </div>
     </div>
 
-    <a href="https://wa.me/5500000000000" target="_blank" class="whatsapp-fab">
-        <i class="fab fa-whatsapp"></i>
-    </a>
-
     <script>
-        // --- SISTEMA DE PERSISTÊNCIA ---
-        const STORAGE_KEY = 'BOTELHO_REIS_DB';
+        const STORAGE_KEY = 'BOTELHO_REIS_DB_v4';
 
-        // Dados iniciais padrão
+        // Inicializador de Banco de Dados Completo contendo os 10 Alunos Simulados
         const initialDB = {
             usuarios: [
                 { user: 'admin', pass: 'admin', nome: 'Secretaria', cargo: 'admin' },
                 { 
-                    user: 'aluno', pass: '1234', nome: 'Rhuan Narciso', cargo: 'aluno', 
-                    curso: 'Administração', matricula: '2026-BR01', 
-                    notas: { "Matemática": "9.5", "Gestão": "10.0", "Inglês": "Cursando" } 
+                    user: 'rhuan', pass: '1234', nome: 'Rhuan Narciso', cargo: 'aluno', 
+                    documentos: { cpf: '123.456.789-10', rg: '12.345.678-9', certidao: '' },
+                    nascimento: '2000-01-01', naturalidade: 'Rio de Janeiro - RJ',
+                    filiacao: { pai: 'Carlos Silva', mae: 'Mariana Narciso' },
+                    endereco: { rua: 'Av. Brasil, 450 - Centro', cep: '26300-000' },
+                    contato: { telefone: '(21) 99999-8888', email: 'rhuan@escola.com.br' },
+                    matricula: '2026-BR01', anoLetivo: '2026',
+                    curso: 'Administração', turma: 'Módulo 1 - Turno Manhã',
+                    historicoEscolar: 'Colégio Estadual de Qualificação', modalidade: 'Ensino Técnico Integrado',
+                    notas: { "Matemática": "9.5", "Gestão": "10.0", "Inglês": "8.5" },
+                    frequencia: { 1:"P", 2:"P", 3:"P", 4:"P", 5:"P", 6:"F", 7:"P", 8:"P", 9:"P", 10:"P", 11:"A", 12:"P", 13:"P", 14:"P", 15:"P", 16:"P", 17:"P", 18:"P", 19:"P", 20:"P", 21:"P", 22:"P", 23:"P", 24:"P", 25:"P", 26:"P", 27:"P", 28:"P", 29:"P", 30:"P", 31:"P" },
+                    mensalidades: { "Janeiro": "pago", "Fevereiro": "pago", "Março": "pago", "Abril": "pago", "Maio": "pago", "Junho": "futuro", "Julho": "futuro", "Agosto": "futuro", "Setembro": "futuro", "Outubro": "futuro", "Novembro": "futuro", "Dezembro": "futuro" }
+                },
+                { 
+                    user: 'julia', pass: '2026', nome: 'Julia Santos', cargo: 'aluno', 
+                    documentos: { cpf: '987.654.321-00', rg: '98.765.432-1', certidao: '' },
+                    nascimento: '2001-05-15', naturalidade: 'Nova Iguaçu - RJ',
+                    filiacao: { pai: 'Adilson Santos', mae: 'Lucia Santos' },
+                    endereco: { rua: 'Rua das Flores, 12 - Bairro da Luz', cep: '26200-111' },
+                    contato: { telefone: '(21) 98888-7777', email: 'julia.santos@email.com' },
+                    matricula: '2026-BR02', anoLetivo: '2026',
+                    curso: 'Recursos Humanos', turma: 'Módulo 1 - Turno Tarde',
+                    historicoEscolar: 'C.E. Nilo Peçanha', modalidade: 'Regular',
+                    notas: { "Matemática": "8.0", "Gestão": "7.5", "Inglês": "9.0" },
+                    frequencia: { 1:"P", 2:"P", 3:"P", 4:"P", 5:"P", 6:"P", 7:"P", 8:"P", 9:"P", 10:"P", 11:"P", 12:"P", 13:"P", 14:"P", 15:"P", 16:"P", 17:"P", 18:"P", 19:"P", 20:"P", 21:"P", 22:"P", 23:"P", 24:"P", 25:"P", 26:"P", 27:"P", 28:"P", 29:"P", 30:"P", 31:"P" },
+                    mensalidades: { "Janeiro": "pago", "Fevereiro": "pago", "Março": "pago", "Abril": "pago", "Maio": "pendente", "Junho": "futuro", "Julho": "futuro", "Agosto": "futuro", "Setembro": "futuro", "Outubro": "futuro", "Novembro": "futuro", "Dezembro": "futuro" }
+                },
+                { 
+                    user: 'pedro', pass: '9876', nome: 'Pedro Alvares', cargo: 'aluno', 
+                    documentos: { cpf: '555.444.333-22', rg: '55.444.333-2', certidao: '' },
+                    nascimento: '1999-12-05', naturalidade: 'Queimados - RJ',
+                    filiacao: { pai: 'Pedro Alvares Pai', mae: 'Maria Alvares' },
+                    endereco: { rua: 'Rua Olimpia, 88 - Centro', cep: '26380-120' },
+                    contato: { telefone: '(21) 97777-6666', email: 'pedro.alvares@email.com' },
+                    matricula: '2026-BR03', anoLetivo: '2026',
+                    curso: 'Logística', turma: 'Módulo 2 - Turno Noite',
+                    historicoEscolar: 'E.E. Dom Pedro', modalidade: 'Técnico',
+                    notas: { "Matemática": "5.5", "Gestão": "6.0", "Inglês": "7.0" },
+                    frequencia: { 1:"P", 2:"P", 3:"F", 4:"F", 5:"F", 6:"P", 7:"P", 8:"A", 9:"A", 10:"P", 11:"P", 12:"P", 13:"P", 14:"P", 15:"P", 16:"P", 17:"P", 18:"P", 19:"P", 20:"P", 21:"P", 22:"P", 23:"P", 24:"P", 25:"P", 26:"P", 27:"P", 28:"P", 29:"P", 30:"P", 31:"P" },
+                    mensalidades: { "Janeiro": "pago", "Fevereiro": "pago", "Março": "pago", "Abril": "pago", "Maio": "pago", "Junho": "futuro", "Julho": "futuro", "Agosto": "futuro", "Setembro": "futuro", "Outubro": "futuro", "Novembro": "futuro", "Dezembro": "futuro" }
+                },
+                { 
+                    user: 'mariana', pass: 'silva', nome: 'Mariana Silva', cargo: 'aluno', 
+                    documentos: { cpf: '444.555.666-77', rg: '44.555.666-7', certidao: '' },
+                    nascimento: '2002-08-20', naturalidade: 'Rio de Janeiro - RJ',
+                    filiacao: { pai: 'Arnaldo Silva', mae: 'Rita Silva' },
+                    endereco: { rua: 'Av. Marechal, 2100', cep: '26210-000' },
+                    contato: { telefone: '(21) 96666-5555', email: 'mariana.silva@email.com' },
+                    matricula: '2026-BR04', anoLetivo: '2026',
+                    curso: 'Recursos Humanos', turma: 'Módulo 1 - Turno Manhã',
+                    historicoEscolar: 'Colégio Alpha', modalidade: 'Regular',
+                    notas: { "Matemática": "7.0", "Gestão": "8.0", "Inglês": "8.5" },
+                    frequencia: { 1:"P", 2:"P", 3:"P", 4:"P", 5:"P", 6:"P", 7:"P", 8:"P", 9:"P", 10:"P", 11:"P", 12:"P", 13:"P", 14:"P", 15:"P", 16:"P", 17:"P", 18:"P", 19:"P", 20:"P", 21:"P", 22:"P", 23:"P", 24:"P", 25:"P", 26:"P", 27:"P", 28:"P", 29:"P", 30:"P", 31:"P" },
+                    mensalidades: { "Janeiro": "pago", "Fevereiro": "pago", "Março": "pago", "Abril": "pago", "Maio": "pago", "Junho": "futuro", "Julho": "futuro", "Agosto": "futuro", "Setembro": "futuro", "Outubro": "futuro", "Novembro": "futuro", "Dezembro": "futuro" }
+                },
+                { 
+                    user: 'lucas', pass: 'lucas1', nome: 'Lucas Souza', cargo: 'aluno', 
+                    documentos: { cpf: '222.333.444-55', rg: '22.333.444-5', certidao: '' },
+                    nascimento: '2000-03-30', naturalidade: 'Belford Roxo - RJ',
+                    filiacao: { pai: 'Nivaldo Souza', mae: 'Gisela Souza' },
+                    endereco: { rua: 'Rua das Orquídeas, 5', cep: '26100-300' },
+                    contato: { telefone: '(21) 95555-4444', email: 'lucas.souza@email.com' },
+                    matricula: '2026-BR05', anoLetivo: '2026',
+                    curso: 'Logística', turma: 'Módulo 1 - Turno Noite',
+                    historicoEscolar: 'C.E. Herbert de Souza', modalidade: 'Técnico',
+                    notas: { "Matemática": "8.5", "Gestão": "9.0", "Inglês": "7.5" },
+                    frequencia: { 1:"P", 2:"P", 3:"P", 4:"P", 5:"P", 6:"P", 7:"P", 8:"P", 9:"P", 10:"P", 11:"P", 12:"P", 13:"P", 14:"P", 15:"P", 16:"P", 17:"P", 18:"P", 19:"P", 20:"P", 21:"P", 22:"P", 23:"P", 24:"P", 25:"P", 26:"P", 27:"P", 28:"P", 29:"P", 30:"P", 31:"P" },
+                    mensalidades: { "Janeiro": "pago", "Fevereiro": "pago", "Março": "pago", "Abril": "pago", "Maio": "pago", "Junho": "futuro", "Julho": "futuro", "Agosto": "futuro", "Setembro": "futuro", "Outubro": "futuro", "Novembro": "futuro", "Dezembro": "futuro" }
+                },
+                { 
+                    user: 'beatriz', pass: '1122', nome: 'Beatriz Costa', cargo: 'aluno', 
+                    documentos: { cpf: '111.222.333-44', rg: '11.222.333-4', certidao: '' },
+                    nascimento: '2001-11-11', naturalidade: 'Queimados - RJ',
+                    filiacao: { pai: 'Jorge Costa', mae: 'Eliane Costa' },
+                    endereco: { rua: 'Rua Tupi, 410', cep: '26383-050' },
+                    contato: { telefone: '(21) 94444-3333', email: 'beatriz.costa@email.com' },
+                    matricula: '2026-BR06', anoLetivo: '2026',
+                    curso: 'Administração', turma: 'Módulo 1 - Turno Manhã',
+                    historicoEscolar: 'E.E. Metodista', modalidade: 'Técnico',
+                    notas: { "Matemática": "4.0", "Gestão": "5.5", "Inglês": "6.0" },
+                    frequencia: { 1:"P", 2:"P", 3:"P", 4:"P", 5:"P", 6:"F", 7:"F", 8:"P", 9:"P", 10:"P", 11:"P", 12:"P", 13:"P", 14:"P", 15:"P", 16:"P", 17:"P", 18:"P", 19:"P", 20:"P", 21:"P", 22:"P", 23:"P", 24:"P", 25:"P", 26:"P", 27:"P", 28:"P", 29:"P", 30:"P", 31:"P" },
+                    mensalidades: { "Janeiro": "pago", "Fevereiro": "pago", "Março": "pago", "Abril": "pago", "Maio": "pago", "Junho": "futuro", "Julho": "futuro", "Agosto": "futuro", "Setembro": "futuro", "Outubro": "futuro", "Novembro": "futuro", "Dezembro": "futuro" }
+                },
+                { 
+                    user: 'gabriel', pass: 'gab12', nome: 'Gabriel Santos', cargo: 'aluno', 
+                    documentos: { cpf: '333.222.111-99', rg: '33.222.111-9', certidao: '' },
+                    nascimento: '2002-02-12', naturalidade: 'Rio de Janeiro - RJ',
+                    filiacao: { pai: 'Roberto Santos', mae: 'Glória Santos' },
+                    endereco: { rua: 'Rua São José, 14', cep: '26320-100' },
+                    contato: { telefone: '(21) 93333-2222', email: 'gabriel.santos@email.com' },
+                    matricula: '2026-BR07', anoLetivo: '2026',
+                    curso: 'Administração', turma: 'Módulo 1 - Turno Tarde',
+                    historicoEscolar: 'C.E. Souza Aguiar', modalidade: 'Regular',
+                    notas: { "Matemática": "9.0", "Gestão": "8.5", "Inglês": "8.0" },
+                    frequencia: { 1:"P", 2:"P", 3:"P", 4:"P", 5:"P", 6:"P", 7:"P", 8:"P", 9:"P", 10:"P", 11:"P", 12:"P", 13:"P", 14:"P", 15:"P", 16:"P", 17:"P", 18:"P", 19:"P", 20:"P", 21:"P", 22:"P", 23:"P", 24:"P", 25:"P", 26:"P", 27:"P", 28:"P", 29:"P", 30:"P", 31:"P" },
+                    mensalidades: { "Janeiro": "pago", "Fevereiro": "pago", "Março": "pago", "Abril": "pago", "Maio": "pago", "Junho": "futuro", "Julho": "futuro", "Agosto": "futuro", "Setembro": "futuro", "Outubro": "futuro", "Novembro": "futuro", "Dezembro": "futuro" }
+                },
+                { 
+                    user: 'amanda', pass: 'lima7', nome: 'Amanda Lima', cargo: 'aluno', 
+                    documentos: { cpf: '777.888.999-11', rg: '77.888.999-1', certidao: '' },
+                    nascimento: '1998-07-07', naturalidade: 'Japeri - RJ',
+                    filiacao: { pai: 'Carlos Lima', mae: 'Sonia Lima' },
+                    endereco: { rua: 'Rua Projetada A, s/n - Centro', cep: '26400-000' },
+                    contato: { telefone: '(21) 92222-1111', email: 'amanda.lima@email.com' },
+                    matricula: '2026-BR08', anoLetivo: '2026',
+                    curso: 'Recursos Humanos', turma: 'Módulo 1 - Turno Noite',
+                    historicoEscolar: 'E.M. Japeri', modalidade: 'Regular',
+                    notas: { "Matemática": "7.5", "Gestão": "8.0", "Inglês": "8.5" },
+                    frequencia: { 1:"P", 2:"P", 3:"P", 4:"P", 5:"P", 6:"P", 7:"P", 8:"P", 9:"P", 10:"P", 11:"P", 12:"P", 13:"P", 14:"P", 15:"P", 16:"P", 17:"P", 18:"P", 19:"P", 20:"P", 21:"P", 22:"P", 23:"P", 24:"P", 25:"P", 26:"P", 27:"P", 28:"P", 29:"P", 30:"P", 31:"P" },
+                    mensalidades: { "Janeiro": "pago", "Fevereiro": "pago", "Março": "pago", "Abril": "pago", "Maio": "pago", "Junho": "futuro", "Julho": "futuro", "Agosto": "futuro", "Setembro": "futuro", "Outubro": "futuro", "Novembro": "futuro", "Dezembro": "futuro" }
+                },
+                { 
+                    user: 'thiago', pass: 'rocha', nome: 'Thiago Rocha', cargo: 'aluno', 
+                    documentos: { cpf: '888.999.000-22', rg: '88.999.000-2', certidao: '' },
+                    nascimento: '2001-10-10', naturalidade: 'Queimados - RJ',
+                    filiacao: { pai: 'Maurício Rocha', mae: 'Célia Rocha' },
+                    endereco: { rua: 'Rua Eunice, 920 - Fanchem', cep: '26381-000' },
+                    contato: { telefone: '(21) 91111-0000', email: 'thiago.rocha@email.com' },
+                    matricula: '2026-BR09', anoLetivo: '2026',
+                    curso: 'Logística', turma: 'Módulo 1 - Turno Manhã',
+                    historicoEscolar: 'E.M. Leopoldo', modalidade: 'Técnico',
+                    notas: { "Matemática": "9.8", "Gestão": "9.5", "Inglês": "9.0" },
+                    frequencia: { 1:"P", 2:"P", 3:"P", 4:"P", 5:"P", 6:"P", 7:"P", 8:"P", 9:"P", 10:"P", 11:"P", 12:"P", 13:"P", 14:"P", 15:"P", 16:"P", 17:"P", 18:"P", 19:"P", 20:"P", 21:"P", 22:"P", 23:"P", 24:"P", 25:"P", 26:"P", 27:"P", 28:"P", 29:"P", 30:"P", 31:"P" },
+                    mensalidades: { "Janeiro": "pago", "Fevereiro": "pago", "Março": "pago", "Abril": "pago", "Maio": "pago", "Junho": "futuro", "Julho": "futuro", "Agosto": "futuro", "Setembro": "futuro", "Outubro": "futuro", "Novembro": "futuro", "Dezembro": "futuro" }
+                },
+                { 
+                    user: 'sofia', pass: 'sofia', nome: 'Sofia Ferreira', cargo: 'aluno', 
+                    documentos: { cpf: '999.000.111-33', rg: '99.000.111-3', certidao: '' },
+                    nascimento: '2003-04-04', naturalidade: 'Rio de Janeiro - RJ',
+                    filiacao: { pai: 'Daniel Ferreira', mae: 'Patricia Ferreira' },
+                    endereco: { rua: 'Estrada do Lazareto, 120', cep: '26315-010' },
+                    contato: { telefone: '(21) 90000-1111', email: 'sofia.ferreira@email.com' },
+                    matricula: '2026-BR10', anoLetivo: '2026',
+                    curso: 'Administração', turma: 'Módulo 1 - Turno Tarde',
+                    notas: { "Matemática": "6.0", "Gestão": "5.5", "Inglês": "7.0" },
+                    frequencia: { 1:"P", 2:"P", 3:"P", 4:"P", 5:"P", 6:"P", 7:"P", 8:"P", 9:"P", 10:"P", 11:"P", 12:"P", 13:"P", 14:"P", 15:"P", 16:"P", 17:"P", 18:"P", 19:"P", 20:"P", 21:"P", 22:"P", 23:"P", 24:"P", 25:"P", 26:"P", 27:"P", 28:"P", 29:"P", 30:"P", 31:"P" },
+                    mensalidades: { "Janeiro": "pago", "Fevereiro": "pago", "Março": "pago", "Abril": "pago", "Maio": "pendente", "Junho": "futuro", "Julho": "futuro", "Agosto": "futuro", "Setembro": "futuro", "Outubro": "futuro", "Novembro": "futuro", "Dezembro": "futuro" }
                 }
             ],
             eventos: {
-                "2026-05-18": { titulo: "Reunião de Pais", info: "No auditório principal às 19h." }
+                "2026-05-15": { titulo: "Boas Vindas 2026", info: "Abertura oficial dos portões para as turmas técnicas." },
+                "2026-05-22": { titulo: "Palestra de Liderança", info: "Tema: Gestão Operacional e Inteligência de Negócios." }
             },
-            matriculasPendentes: []
+            agendaMatriculas: {
+                "Segunda-feira": {
+                    "09:00": { status: "disponivel" },
+                    "11:00": { status: "agendado", aluno: { nome: "Ana Clara", nascimento: "2015-04-12", documentos: ["rg", "cpf", "vacina", "historico", "fotos"] } },
+                    "13:00": { status: "bloqueado" }
+                },
+                "Terça-feira": { "09:00": { status: "disponivel" }, "11:00": { status: "disponivel" }, "13:00": { status: "disponivel" } },
+                "Quarta-feira": { "09:00": { status: "disponivel" }, "11:00": { status: "disponivel" }, "13:00": { status: "disponivel" } },
+                "Quinta-feira": { "09:00": { status: "disponivel" }, "11:00": { status: "disponivel" }, "13:00": { status: "disponivel" } },
+                "Sexta-feira": { "09:00": { status: "disponivel" }, "11:00": { status: "disponivel" }, "13:00": { status: "disponivel" } }
+            },
+            autorizacoesSaida: [
+                { nome: "Rhuan Narciso", sala: "Módulo 1", dia: "Segunda-feira", hora: "10:30", motivo: "Consulta Dentária Agendada" },
+                { nome: "Julia Santos", sala: "Módulo 1", dia: "Quarta-feira", hora: "15:00", motivo: "Compromisso familiar de urgência" }
+            ]
         };
 
-        // Carregar do LocalStorage ou usar inicial
+        // Carrega do LocalStorage ou define o inicial contendo os 10 alunos
         let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || initialDB;
+
+        // Garante a presença dos alunos de exemplo se banco de dados estiver incompleto
+        if (!db.usuarios || db.usuarios.length < 11) {
+            db = initialDB;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        }
 
         function saveToStorage() {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
@@ -254,7 +466,31 @@
         let isAdmin = false;
         let loggedUser = null;
 
-        // --- SISTEMA DE ACESSO ---
+        // --- NOTIFICAÇÃO ---
+        function showNotification(text, type = "info") {
+            const notif = document.getElementById('system-notification');
+            const txt = document.getElementById('notif-text');
+            const icon = document.getElementById('notif-icon');
+            txt.innerText = text;
+            if (type === "error") {
+                notif.style.borderLeftColor = "#ef4444";
+                icon.innerHTML = `<i class="fas fa-exclamation-triangle text-red-500"></i>`;
+            } else if (type === "success") {
+                notif.style.borderLeftColor = "#10b981";
+                icon.innerHTML = `<i class="fas fa-check-circle text-emerald-500"></i>`;
+            } else {
+                notif.style.borderLeftColor = "#3b82f6";
+                icon.innerHTML = `<i class="fas fa-info-circle text-blue-500"></i>`;
+            }
+            notif.style.display = "flex";
+            setTimeout(closeNotification, 4500);
+        }
+
+        function closeNotification() {
+            document.getElementById('system-notification').style.display = "none";
+        }
+
+        // --- SISTEMA DE SENHAS ---
         function togglePasswordVisibility() {
             const passInput = document.getElementById('login-pass');
             const icon = document.getElementById('togglePass');
@@ -268,22 +504,23 @@
             document.getElementById(el.id + '-error-icon').style.display = 'none';
         }
 
+        // --- LOGIN ---
         function handleLogin() {
             const u = document.getElementById('login-user');
             const p = document.getElementById('login-pass');
-            
-            // Procura o usuário no banco de dados atualizado
-            const userFound = db.usuarios.find(acc => acc.user === u.value && acc.pass === p.value);
+            const userFound = db.usuarios.find(acc => acc.user.toLowerCase() === u.value.toLowerCase() && acc.pass === p.value);
 
             if (userFound) {
                 isAdmin = (userFound.cargo === 'admin');
                 loggedUser = userFound;
                 showDashboard();
+                showNotification(`Seja bem-vindo, ${loggedUser.nome}!`, "success");
             } else {
                 u.classList.add('input-error');
                 p.classList.add('input-error');
                 document.getElementById('login-user-error-icon').style.display = 'block';
                 document.getElementById('login-pass-error-icon').style.display = 'block';
+                showNotification("Credenciais incorretas!", "error");
             }
         }
 
@@ -292,311 +529,1201 @@
             document.getElementById('main-menu').classList.remove('hidden-screen');
             document.getElementById('welcome-msg').innerText = `Olá, ${loggedUser.nome}`;
             document.getElementById('user-role-label').innerText = isAdmin ? "Painel Administrativo" : "Área do Aluno";
+            
+            // Troca cor de fundo dependendo do perfil para destacar
+            document.body.style.backgroundColor = isAdmin ? "#f0f4f8" : "#fef2f2";
             renderMenu();
         }
 
         function handleLogout() {
-            // Apenas reseta as variáveis de sessão e volta para o login sem recarregar a página inteira
             isAdmin = false;
             loggedUser = null;
             document.getElementById('login-user').value = "";
             document.getElementById('login-pass').value = "";
             document.getElementById('main-menu').classList.add('hidden-screen');
             document.getElementById('login-screen').classList.remove('hidden-screen');
+            document.body.style.backgroundColor = "#fcf6f8"; 
+            showNotification("Sessão encerrada com sucesso.");
         }
 
-        // --- RENDERIZAÇÃO ---
+        // --- RENDERIZAÇÃO DOS BOTÕES DO PORTAL ---
         function renderMenu() {
             const grid = document.getElementById('menu-grid');
             grid.innerHTML = "";
 
+            const hasSaidaPendentes = db.autorizacoesSaida.length > 0;
+
             const menus = isAdmin ? [
                 { id: 'gerir-alunos', label: 'Gerir Alunos', icon: 'fa-users-cog', color: 'text-blue-600' },
-                { id: 'lancar-notas', label: 'Lançar Notas', icon: 'fa-edit', color: 'text-green-600' },
-                { id: 'calendario-adm', label: 'Calendário ADM', icon: 'fa-calendar-check', color: 'text-purple-600' },
-                { id: 'matriculas-agenda', label: 'Agenda Matrículas', icon: 'fa-list-alt', color: 'text-teal-600' }
+                { id: 'frequencia-adm', label: 'Diário de Frequência', icon: 'fa-user-check', color: 'text-emerald-600' },
+                { id: 'financeiro-adm', label: 'Fluxo Financeiro', icon: 'fa-file-invoice-dollar', color: 'text-rose-600' },
+                { id: 'saida-adm', label: 'Liberações de Saída', icon: 'fa-door-open', color: 'text-amber-600', badge: hasSaidaPendentes },
+                { id: 'lancar-notes-menu', label: 'Lançar Notas', icon: 'fa-edit', color: 'text-sky-600' },
+                { id: 'calendario-adm', label: 'Calendário Escolar', icon: 'fa-calendar-check', color: 'text-purple-600' },
+                { id: 'matriculas-semana-adm', label: 'Matrículas da Semana', icon: 'fa-calendar-day', color: 'text-indigo-600' }
             ] : [
-                { id: 'carteirinha', label: 'Carteirinha', icon: 'fa-id-card', color: 'text-blue-500' },
-                { id: 'notas-aluno', label: 'Minhas Notas', icon: 'fa-chart-line', color: 'text-green-500' },
-                { id: 'calendario-aluno', label: 'Calendário', icon: 'fa-calendar-alt', color: 'text-purple-500' },
-                { id: 'biblioteca', label: 'Biblioteca', icon: 'fa-book-reader', color: 'text-orange-500' }
+                { id: 'perfil-aluno', label: 'Meus Dados', icon: 'fa-user-graduate', color: 'text-blue-600' },
+                { id: 'boletim-aluno', label: 'Boletim Escolar', icon: 'fa-graduation-cap', color: 'text-emerald-600' },
+                { id: 'frequencia-aluno', label: 'Minha Frequência', icon: 'fa-calendar-alt', color: 'text-amber-600' },
+                { id: 'financeiro-aluno', label: 'Minhas Mensalidades', icon: 'fa-credit-card', color: 'text-rose-600' },
+                { id: 'solicitar-saida-aluno', label: 'Solicitar Saída', icon: 'fa-running', color: 'text-orange-500' },
+                { id: 'calendario-aluno', label: 'Calendário Escolar', icon: 'fa-calendar-check', color: 'text-purple-600' }
             ];
 
             menus.forEach(m => {
-                grid.innerHTML += `
-                    <div class="menu-card" onclick="openModal('${m.id}')">
-                        <i class="fas ${m.icon} text-3xl ${m.color} mb-3"></i>
-                        <p class="font-bold text-gray-700 text-[10px] uppercase tracking-tighter">${m.label}</p>
-                    </div>`;
+                const card = document.createElement('div');
+                card.className = "menu-card relative";
+                card.onclick = () => openModal(m.id);
+                
+                let badgeHTML = "";
+                if (m.badge) {
+                    badgeHTML = `<span class="absolute top-2 right-2 flex h-3.5 w-3.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span><span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-red-500"></span></span>`;
+                }
+
+                card.innerHTML = `
+                    ${badgeHTML}
+                    <div class="text-3xl mb-3 ${m.color}">
+                        <i class="fas ${m.icon}"></i>
+                    </div>
+                    <span class="text-sm font-semibold text-gray-800 leading-tight">${m.label}</span>
+                `;
+                grid.appendChild(card);
             });
         }
 
+        // --- MODAIS DO SISTEMA ---
         function openModal(id) {
+            const modal = document.getElementById('app-modal');
             const body = document.getElementById('modal-body');
             body.innerHTML = "";
-            document.getElementById('app-modal').style.display = 'flex';
+            
+            // Seleciona o conteúdo correto conforme o id do menu clicado
+            buildModalContent(id, body);
+            
+            modal.style.display = "flex";
+            document.body.style.overflow = "hidden";
+        }
 
-            switch(id) {
-                case 'gerir-alunos': renderGerirAlunos(body); break;
-                case 'lancar-notas': renderLancarNotas(body); break;
-                case 'calendario-adm': renderCalendario(body, true); break;
-                case 'matriculas-agenda': renderMatriculasAgenda(body); break;
-                case 'carteirinha': renderCarteirinha(body); break;
-                case 'notas-aluno': renderNotasAluno(body); break;
-                case 'calendario-aluno': renderCalendario(body, false); break;
-                case 'biblioteca': renderBiblioteca(body); break;
-                case 'solicitar-matricula': renderFormSolicitacao(body); break;
+        function closeModal() {
+            document.getElementById('app-modal').style.display = "none";
+            document.body.style.overflow = "auto";
+            renderMenu(); // Atualiza contadores e estados visíveis na tela principal
+        }
+
+        function buildModalContent(id, body) {
+            if (id === 'solicitar-matricula') {
+                body.innerHTML = `
+                    <div class="text-center mb-6">
+                        <i class="fas fa-calendar-alt text-4xl text-blue-600 mb-2"></i>
+                        <h3 class="text-xl font-bold text-gray-800">Agendar Atendimento de Matrícula</h3>
+                        <p class="text-xs text-gray-500 mt-1">Escolha um horário livre disponível no painel da secretaria.</p>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Nome Completo do Aluno</label>
+                            <input type="text" id="sched-nome" class="w-full border rounded-lg p-2.5 text-sm" placeholder="Ex: Lucas de Oliveira">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Data de Nascimento</label>
+                                <input type="date" id="sched-nasc" class="w-full border rounded-lg p-2.5 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Dia de Atendimento</label>
+                                <select id="sched-dia" class="w-full border rounded-lg p-2.5 text-sm" onchange="updateSchedHours()">
+                                    <option value="">Selecione...</option>
+                                    <option value="Segunda-feira">Segunda-feira</option>
+                                    <option value="Terça-feira">Terça-feira</option>
+                                    <option value="Quarta-feira">Quarta-feira</option>
+                                    <option value="Quinta-feira">Quinta-feira</option>
+                                    <option value="Sexta-feira">Sexta-feira</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Horário de Preferência</label>
+                            <select id="sched-hora" class="w-full border rounded-lg p-2.5 text-sm">
+                                <option value="">Selecione o Dia Primeiro</option>
+                            </select>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                            <span class="block text-xs font-bold text-blue-800 mb-2 uppercase"><i class="fas fa-file-invoice"></i> Documentação Obrigatória (trazer no dia):</span>
+                            <div class="grid grid-cols-2 gap-2 text-xs text-blue-950">
+                                <label class="flex items-center gap-1.5"><input type="checkbox" id="doc-rg" checked> RG e CPF do Responsável</label>
+                                <label class="flex items-center gap-1.5"><input type="checkbox" id="doc-cpf" checked> Certidão de Nascimento</label>
+                                <label class="flex items-center gap-1.5"><input type="checkbox" id="doc-vacina" checked> Caderneta de Vacinação</label>
+                                <label class="flex items-center gap-1.5"><input type="checkbox" id="doc-historico" checked> Histórico Escolar original</label>
+                                <label class="flex items-center gap-1.5"><input type="checkbox" id="doc-fotos" checked> 2 Fotos 3x4 recentes</label>
+                            </div>
+                        </div>
+                        <button onclick="confirmAdmissionScheduling()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold p-3 rounded-xl transition-all">Confirmar Agendamento</button>
+                    </div>
+                `;
+            }
+
+            // --- ADMIN MODAL: GERIR ALUNOS ---
+            else if (id === 'gerir-alunos') {
+                body.innerHTML = `
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold text-gray-800"><i class="fas fa-users-cog mr-2 text-blue-600"></i>Gestão de Alunos</h3>
+                        <button onclick="openNewStudentForm()" class="bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-lg hover:bg-blue-700"><i class="fas fa-plus mr-1"></i>Novo Aluno</button>
+                    </div>
+                    <div class="mb-4">
+                        <input type="text" id="search-student" class="w-full border rounded-lg p-2 text-sm" placeholder="Buscar aluno por nome..." oninput="filterStudentsList()">
+                    </div>
+                    <div id="students-container" class="space-y-3 max-h-[50vh] overflow-y-auto pr-1">
+                        <!-- Lista de Alunos Inserida Via JS -->
+                    </div>
+                `;
+                renderStudentsList();
+            }
+
+            // --- ADMIN MODAL: DIÁRIO DE FREQUÊNCIA ---
+            else if (id === 'frequencia-adm') {
+                body.innerHTML = `
+                    <h3 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-user-check mr-2 text-emerald-600"></i>Controle de Frequência</h3>
+                    <div class="mb-4">
+                        <label class="block text-xs font-bold text-gray-600 mb-1">Selecione o Aluno:</label>
+                        <select id="freq-select-student" class="w-full border rounded-lg p-2.5 text-sm" onchange="loadStudentAttendanceGrid()">
+                            ${db.usuarios.filter(u => u.cargo === 'aluno').map(u => `<option value="${u.user}">${u.nome}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-xl mb-4">
+                        <span class="block text-xs font-bold text-gray-500 mb-2 uppercase">Histórico de Presenças do Mês Atual</span>
+                        <div class="grid grid-cols-7 gap-1 text-center" id="attendance-grid">
+                            <!-- Calendário de Frequência inserido dinamicamente -->
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="setAttendanceStatus('P')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 rounded-lg">Marcar Presença</button>
+                        <button onclick="setAttendanceStatus('F')" class="flex-1 bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2.5 rounded-lg">Marcar Falta</button>
+                        <button onclick="setAttendanceStatus('A')" class="flex-1 bg-yellow-500 hover:bg-yellow-600 text-white text-xs font-bold py-2.5 rounded-lg">Atestado</button>
+                    </div>
+                `;
+                loadStudentAttendanceGrid();
+            }
+
+            // --- ADMIN MODAL: FLUXO FINANCEIRO ---
+            else if (id === 'financeiro-adm') {
+                body.innerHTML = `
+                    <h3 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-file-invoice-dollar mr-2 text-rose-600"></i>Fluxo Financeiro Mensal</h3>
+                    <div class="mb-4">
+                        <label class="block text-xs font-bold text-gray-600 mb-1">Selecione o Aluno:</label>
+                        <select id="fin-select-student" class="w-full border rounded-lg p-2.5 text-sm" onchange="loadStudentFinancePanel()">
+                            ${db.usuarios.filter(u => u.cargo === 'aluno').map(u => `<option value="${u.user}">${u.nome}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div id="finance-status-list" class="space-y-2 max-h-[45vh] overflow-y-auto pr-1">
+                        <!-- Parcelas inseridas aqui -->
+                    </div>
+                `;
+                loadStudentFinancePanel();
+            }
+
+            // --- ADMIN MODAL: LIBERAÇÕES DE SAÍDA ---
+            else if (id === 'saida-adm') {
+                body.innerHTML = `
+                    <h3 class="text-xl font-bold text-gray-800 mb-1"><i class="fas fa-door-open mr-2 text-amber-600"></i>Autorizações de Saída</h3>
+                    <p class="text-xs text-gray-500 mb-6">Deslize o botão no rodapé do item para assinar eletronicamente e liberar o estudante.</p>
+                    <div id="saida-list" class="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
+                        <!-- Cards de solicitações de saída -->
+                    </div>
+                `;
+                renderEarlyExitsList();
+            }
+
+            // --- ADMIN MODAL: LANÇAR NOTAS ---
+            else if (id === 'lancar-notes-menu') {
+                body.innerHTML = `
+                    <h3 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-edit mr-2 text-sky-600"></i>Lançamento de Notas</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-600 mb-1">Selecionar Aluno</label>
+                            <select id="grade-student-select" class="w-full border rounded-lg p-2.5 text-sm" onchange="loadStudentGradesInputs()">
+                                ${db.usuarios.filter(u => u.cargo === 'aluno').map(u => `<option value="${u.user}">${u.nome}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3" id="grade-subjects-container">
+                            <!-- Inputs de notas gerados via JS -->
+                        </div>
+                        <button onclick="saveStudentGrades()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold p-3 rounded-xl transition-all">Salvar Boletim</button>
+                    </div>
+                `;
+                loadStudentGradesInputs();
+            }
+
+            // --- ADMIN MODAL: CALENDÁRIO ESCOLAR (ADMIN) ---
+            else if (id === 'calendario-adm') {
+                body.innerHTML = `
+                    <h3 class="text-xl font-bold text-gray-800 mb-3"><i class="fas fa-calendar-check mr-2 text-purple-600"></i>Planejamento Escolar</h3>
+                    <p class="text-xs text-gray-500 mb-4">Clique em uma data específica do calendário para adicionar ou remover eventos institucionais do portal.</p>
+                    <div class="bg-purple-50 p-4 rounded-xl mb-4">
+                        <div class="grid grid-cols-7 gap-1 text-center" id="admin-calendar-grid"></div>
+                    </div>
+                    <div class="bg-white p-3 border rounded-xl" id="admin-calendar-info">
+                        <span class="text-xs font-bold text-purple-800 block uppercase mb-1">Novo Evento Acadêmico</span>
+                        <div class="flex gap-2">
+                            <input type="text" id="new-event-title" placeholder="Nome do Evento" class="border p-2 rounded-lg text-xs flex-1">
+                            <input type="date" id="new-event-date" class="border p-2 rounded-lg text-xs">
+                            <button onclick="addNewSchoolEvent()" class="bg-purple-600 text-white px-3 py-2 text-xs font-bold rounded-lg"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                `;
+                renderAdminCalendar();
+            }
+
+            // --- ADMIN MODAL: MATRÍCULAS DA SEMANA ---
+            else if (id === 'matriculas-semana-adm') {
+                body.innerHTML = `
+                    <h3 class="text-xl font-bold text-gray-800 mb-2"><i class="fas fa-calendar-day mr-2 text-indigo-600"></i>Atendimentos da Semana</h3>
+                    <p class="text-xs text-gray-500 mb-4">Gerencie os horários marcados ou libere vagas preenchidas.</p>
+                    <div id="admission-appointments-container" class="space-y-4 max-h-[60vh] overflow-y-auto">
+                        <!-- Lista de agendas agrupada por dia -->
+                    </div>
+                `;
+                renderAdmissionAppointments();
+            }
+
+            // --- ALUNO MODAL: MEUS DADOS ---
+            else if (id === 'perfil-aluno') {
+                body.innerHTML = `
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 rounded-full bg-blue-100 text-blue-800 flex items-center justify-center mx-auto text-3xl mb-2">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800">${loggedUser.nome}</h3>
+                        <p class="text-xs text-gray-500">Matrícula: <strong class="text-blue-600">${loggedUser.matricula}</strong> | Turma: ${loggedUser.turma}</p>
+                    </div>
+                    <div class="space-y-4 text-sm text-gray-700">
+                        <div class="border-b pb-2">
+                            <span class="text-[10px] font-bold uppercase text-gray-400 block">Informações Pessoais</span>
+                            <p><strong>Nascimento:</strong> ${loggedUser.nascimento.split('-').reverse().join('/')}</p>
+                            <p><strong>Naturalidade:</strong> ${loggedUser.naturalidade}</p>
+                            <p><strong>Filiação:</strong> ${loggedUser.filiacao.mae} (Mãe) ${loggedUser.filiacao.pai ? `e ${loggedUser.filiacao.pai} (Pai)` : ''}</p>
+                        </div>
+                        <div class="border-b pb-2">
+                            <span class="text-[10px] font-bold uppercase text-gray-400 block">Documentação</span>
+                            <p><strong>CPF:</strong> ${loggedUser.documentos.cpf || 'Não Informado'}</p>
+                            <p><strong>RG:</strong> ${loggedUser.documentos.rg || 'Não Informado'}</p>
+                        </div>
+                        <div class="border-b pb-2">
+                            <span class="text-[10px] font-bold uppercase text-gray-400 block">Endereço de Residência</span>
+                            <p>${loggedUser.endereco.rua} - CEP: ${loggedUser.endereco.cep}</p>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold uppercase text-gray-400 block">Meios de Contato</span>
+                            <p><strong>Telefone:</strong> ${loggedUser.contato.telefone}</p>
+                            <p><strong>Email:</strong> ${loggedUser.contato.email}</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // --- ALUNO MODAL: MEU BOLETIM ---
+            else if (id === 'boletim-aluno') {
+                body.innerHTML = `
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 text-center"><i class="fas fa-graduation-cap text-emerald-600 mr-2"></i>Boletim Acadêmico</h3>
+                    <div class="border rounded-2xl overflow-hidden bg-white shadow-sm mb-4">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50 text-gray-500 text-xs font-bold uppercase border-b">
+                                    <th class="p-4">Matéria</th>
+                                    <th class="p-4 text-right">Nota / Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y text-sm text-gray-700">
+                                ${Object.entries(loggedUser.notes || loggedUser.notas || {}).map(([subject, val]) => {
+                                    let color = "text-gray-800 font-bold";
+                                    const parsed = parseFloat(val);
+                                    if (!isNaN(parsed)) {
+                                        color = parsed >= 7 ? "text-emerald-600 font-bold" : "text-red-500 font-bold";
+                                    }
+                                    return `
+                                        <tr>
+                                            <td class="p-4 font-semibold">${subject}</td>
+                                            <td class="p-4 text-right ${color}">${val}</td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-[11px] text-gray-400 text-center">Para contestação de notas, procure a coordenação pedagógica ou abra um chamado na secretaria física.</p>
+                `;
+            }
+
+            // --- ALUNO MODAL: MINHA FREQUÊNCIA ---
+            else if (id === 'frequencia-aluno') {
+                // Cálculo de presença
+                const freqEntries = Object.values(loggedUser.frequencia);
+                const totalDias = freqEntries.length;
+                const totalPresencas = freqEntries.filter(v => v === 'P').length;
+                const porcetagem = totalDias > 0 ? ((totalPresencas / totalDias) * 100).toFixed(1) : 0;
+
+                body.innerHTML = `
+                    <h3 class="text-xl font-bold text-gray-800 mb-2"><i class="fas fa-calendar-alt text-amber-500 mr-2"></i>Folha de Presenças</h3>
+                    <div class="flex items-center justify-between bg-amber-50 border border-amber-100 p-4 rounded-xl mb-4 text-sm text-amber-900">
+                        <span>Aproveitamento Mensal:</span>
+                        <span class="font-bold text-lg">${porcetagem}%</span>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1 text-center" id="student-attendance-grid">
+                        <!-- Frequência inserida aqui -->
+                    </div>
+                    <div class="mt-4 flex justify-center gap-3 text-xs">
+                        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500"></span> Presença</span>
+                        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-red-500"></span> Falta</span>
+                        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-yellow-500"></span> Atestado</span>
+                    </div>
+                `;
+                renderStudentAttendanceCalendar();
+            }
+
+            // --- ALUNO MODAL: MINHAS MENSALIDADES ---
+            else if (id === 'financeiro-aluno') {
+                body.innerHTML = `
+                    <h3 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-credit-card text-rose-500 mr-2"></i>Minhas Mensalidades</h3>
+                    <div class="space-y-2 max-h-[55vh] overflow-y-auto pr-1">
+                        ${Object.entries(loggedUser.mensalidades).map(([mes, status]) => {
+                            let badge = "";
+                            let optPay = "";
+                            if (status === 'pago') {
+                                badge = `<span class="bg-emerald-100 text-emerald-800 font-bold text-xs px-2.5 py-1 rounded-full"><i class="fas fa-check mr-1"></i>Pago</span>`;
+                            } else if (status === 'pendente') {
+                                badge = `<span class="bg-red-100 text-red-800 font-bold text-xs px-2.5 py-1 rounded-full"><i class="fas fa-exclamation-triangle mr-1"></i>Pendente</span>`;
+                                optPay = `<button onclick="mockPayment('${mes}')" class="text-xs bg-rose-600 hover:bg-rose-700 text-white font-bold py-1 px-3 rounded-lg ml-2">Pagar PIX</button>`;
+                            } else {
+                                badge = `<span class="bg-gray-100 text-gray-400 text-xs px-2.5 py-1 rounded-full">Futura</span>`;
+                            }
+
+                            return `
+                                <div class="flex justify-between items-center bg-gray-50 border p-3 rounded-xl">
+                                    <span class="font-bold text-gray-700">${mes}</span>
+                                    <div class="flex items-center">
+                                        ${badge}
+                                        ${optPay}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            // --- ALUNO MODAL: SOLICITAR SAÍDA ---
+            else if (id === 'solicitar-saida-aluno') {
+                body.innerHTML = `
+                    <h3 class="text-xl font-bold text-gray-800 mb-2"><i class="fas fa-running text-orange-500 mr-2"></i>Solicitar Saída Antecipada</h3>
+                    <p class="text-xs text-gray-500 mb-4">Caso necessite sair antes do término do período letivo, informe o horário e motivo para liberação eletrônica da secretaria.</p>
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Dia da Saída</label>
+                                <select id="leave-day" class="w-full border rounded-lg p-2.5 text-sm">
+                                    <option value="Segunda-feira">Segunda-feira</option>
+                                    <option value="Terça-feira">Terça-feira</option>
+                                    <option value="Quarta-feira">Quarta-feira</option>
+                                    <option value="Quinta-feira">Quinta-feira</option>
+                                    <option value="Sexta-feira">Sexta-feira</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Horário Previsto</label>
+                                <input type="time" id="leave-hour" class="w-full border rounded-lg p-2.5 text-sm" value="10:00">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Motivo Detalhado</label>
+                            <textarea id="leave-reason" rows="3" class="w-full border rounded-lg p-2.5 text-sm" placeholder="Ex: Consulta médica agendada / Tratamento ortodôntico"></textarea>
+                        </div>
+                        <button onclick="submitLeaveRequest()" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold p-3 rounded-xl transition-all">Enviar Solicitação</button>
+                    </div>
+                `;
+            }
+
+            // --- ALUNO MODAL: CALENDÁRIO ESCOLAR (ALUNO) ---
+            else if (id === 'calendario-aluno') {
+                body.innerHTML = `
+                    <h3 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-calendar-check mr-2 text-purple-600"></i>Calendário Acadêmico</h3>
+                    <div class="bg-purple-50 p-4 rounded-xl mb-4">
+                        <div class="grid grid-cols-7 gap-1 text-center" id="student-calendar-grid"></div>
+                    </div>
+                    <div class="bg-white p-3 border rounded-xl" id="student-calendar-info">
+                        <p class="text-xs text-purple-900 text-center font-semibold">Selecione um dia destacado no calendário para visualizar os eventos institucionais agendados.</p>
+                    </div>
+                `;
+                renderStudentCalendar();
             }
         }
 
-        function closeModal() { document.getElementById('app-modal').style.display = 'none'; }
+        // --- FUNÇÕES DE APOIO: GERIR ALUNOS (ADMIN) ---
+        function renderStudentsList() {
+            const container = document.getElementById('students-container');
+            container.innerHTML = "";
 
-        // --- ADMIN: GERIR ALUNOS ---
-        function renderGerirAlunos(container) {
-            container.innerHTML = `
-                <div class="flex justify-between items-center mb-6">
-                    <h2 class="text-xl font-bold text-blue-900">Gestão de Alunos</h2>
-                    <button onclick="formNovoAluno()" class="bg-blue-600 text-white px-3 py-2 rounded-lg text-[10px] font-bold">+ MATRICULAR</button>
-                </div>
-                <div class="space-y-3">
-                    ${db.usuarios.filter(u => u.cargo === 'aluno').map(a => `
-                        <div class="p-4 bg-gray-50 border rounded-xl flex justify-between items-center">
-                            <div>
-                                <p class="font-bold text-sm text-gray-800">${a.nome}</p>
-                                <p class="text-[10px] text-gray-400">Login: ${a.user} | Mat: ${a.matricula}</p>
-                            </div>
-                            <button onclick="excluirAluno('${a.user}')" class="text-red-400 p-2"><i class="fas fa-trash"></i></button>
-                        </div>
-                    `).join('')}
-                </div>`;
-        }
+            const searchVal = document.getElementById('search-student')?.value.toLowerCase() || "";
+            const filtered = db.usuarios.filter(u => u.cargo === 'aluno' && u.nome.toLowerCase().includes(searchVal));
 
-        function formNovoAluno() {
-            document.getElementById('modal-body').innerHTML = `
-                <button onclick="openModal('gerir-alunos')" class="text-blue-600 text-xs mb-4"><i class="fas fa-arrow-left"></i> Voltar</button>
-                <h3 class="font-bold text-lg mb-4 text-blue-900 border-b pb-2">Nova Matrícula</h3>
-                <div class="space-y-4">
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center p-6 text-gray-400 text-sm">Nenhum aluno cadastrado com esse nome.</div>`;
+                return;
+            }
+
+            filtered.forEach(student => {
+                const item = document.createElement('div');
+                item.className = "flex justify-between items-center p-3 bg-gray-50 border rounded-xl hover:bg-gray-100 transition-colors";
+                item.innerHTML = `
                     <div>
-                        <label class="text-[10px] font-bold text-gray-400 uppercase">Nome Completo</label>
-                        <input type="text" id="n-nome" class="w-full p-3 border rounded-xl bg-gray-50 text-sm">
+                        <span class="font-bold text-gray-800 text-sm block">${student.nome}</span>
+                        <span class="text-[10px] text-gray-400 uppercase">Matrícula: ${student.matricula} | Login: <strong class="text-blue-600 font-semibold">${student.user}</strong></span>
                     </div>
-                    <div class="p-4 bg-blue-50 rounded-2xl border border-blue-100">
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="text-[9px] text-blue-600 font-bold uppercase">Usuário/Login</label>
-                                <input type="text" id="n-user" class="w-full p-2 border rounded-lg text-xs bg-white">
-                            </div>
-                            <div>
-                                <label class="text-[9px] text-blue-600 font-bold uppercase">Senha</label>
-                                <input type="text" id="n-pass" class="w-full p-2 border rounded-lg text-xs bg-white">
-                            </div>
-                        </div>
+                    <div class="flex gap-2">
+                        <button onclick="editStudentForm('${student.user}')" class="text-blue-600 hover:text-blue-800 text-sm p-1" title="Editar"><i class="fas fa-edit"></i></button>
+                        <button onclick="removeStudent('${student.user}')" class="text-red-500 hover:text-red-700 text-sm p-1" title="Remover"><i class="fas fa-trash-alt"></i></button>
                     </div>
-                    <button onclick="confirmarNovoAluno()" class="w-full bg-green-600 text-white p-4 rounded-xl font-bold uppercase tracking-widest text-sm shadow-md">Criar Conta</button>
-                </div>`;
+                `;
+                container.appendChild(item);
+            });
         }
 
-        function confirmarNovoAluno() {
-            const n = document.getElementById('n-nome').value;
-            const u = document.getElementById('n-user').value;
-            const p = document.getElementById('n-pass').value;
+        function filterStudentsList() {
+            renderStudentsList();
+        }
 
-            if(!n || !u || !p) return alert("Preencha todos os campos!");
+        function openNewStudentForm() {
+            const body = document.getElementById('modal-body');
+            body.innerHTML = `
+                <h3 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-user-plus mr-2 text-blue-600"></i>Adicionar Novo Aluno</h3>
+                <div class="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Login Usuário</label>
+                            <input type="text" id="add-user" class="w-full border rounded-lg p-2 text-sm" placeholder="Ex: joao12">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Senha de Acesso</label>
+                            <input type="text" id="add-pass" class="w-full border rounded-lg p-2 text-sm" value="1234">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Nome Completo</label>
+                        <input type="text" id="add-nome" class="w-full border rounded-lg p-2 text-sm" placeholder="Nome Completo">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Curso</label>
+                            <input type="text" id="add-curso" class="w-full border rounded-lg p-2 text-sm" value="Administração">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Turma / Turno</label>
+                            <input type="text" id="add-turma" class="w-full border rounded-lg p-2 text-sm" value="Módulo 1 - Turno Manhã">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Telefone de Contato</label>
+                            <input type="text" id="add-tel" class="w-full border rounded-lg p-2 text-sm" placeholder="(21) 90000-0000">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">E-mail</label>
+                            <input type="email" id="add-email" class="w-full border rounded-lg p-2 text-sm" placeholder="exemplo@email.com">
+                        </div>
+                    </div>
+                    <button onclick="saveNewStudent()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold p-3 rounded-xl">Salvar Cadastro</button>
+                </div>
+            `;
+        }
 
-            db.usuarios.push({
-                user: u, pass: p, nome: n, cargo: 'aluno', curso: 'Geral',
-                matricula: '2026-BR' + Math.floor(Math.random()*900 + 100),
-                notas: { "Matemática": "Cursando", "Gestão": "Cursando", "Inglês": "Cursando" }
-            });
+        function saveNewStudent() {
+            const user = document.getElementById('add-user').value.trim();
+            const pass = document.getElementById('add-pass').value.trim();
+            const nome = document.getElementById('add-nome').value.trim();
+            const curso = document.getElementById('add-curso').value.trim();
+            const turma = document.getElementById('add-turma').value.trim();
+            const tel = document.getElementById('add-tel').value.trim();
+            const email = document.getElementById('add-email').value.trim();
 
-            saveToStorage(); // SALVA NO NAVEGADOR
-            alert("Cadastro realizado!");
+            if (!user || !pass || !nome) {
+                showNotification("Preencha Usuário, Senha e Nome do Aluno!", "error");
+                return;
+            }
+
+            if (db.usuarios.some(u => u.user.toLowerCase() === user.toLowerCase())) {
+                showNotification("Nome de usuário já cadastrado no sistema!", "error");
+                return;
+            }
+
+            const novoAluno = {
+                user: user,
+                pass: pass,
+                nome: nome,
+                cargo: 'aluno',
+                documentos: { cpf: '', rg: '', certidao: '' },
+                nascimento: '2005-01-01',
+                naturalidade: 'Não Informada',
+                filiacao: { pai: '', mae: 'Mãe Responsável' },
+                endereco: { rua: 'Não Informado', cep: '26300-000' },
+                contato: { telefone: tel, email: email },
+                matricula: `2026-BR${db.usuarios.length + 1}`,
+                anoLetivo: '2026',
+                curso: curso,
+                turma: turma,
+                historicoEscolar: 'Escola Anterior',
+                modalidade: 'Regular',
+                notas: { "Matemática": "Cursando", "Gestão": "Cursando", "Inglês": "Cursando" },
+                frequencia: { 1:"P", 2:"P", 3:"P", 4:"P", 5:"P", 6:"P", 7:"P", 8:"P", 9:"P", 10:"P", 11:"P", 12:"P", 13:"P", 14:"P", 15:"P", 16:"P", 17:"P", 18:"P", 19:"P", 20:"P", 21:"P", 22:"P", 23:"P", 24:"P", 25:"P", 26:"P", 27:"P", 28:"P", 29:"P", 30:"P", 31:"P" },
+                mensalidades: { "Janeiro": "pago", "Fevereiro": "pago", "Março": "pago", "Abril": "pago", "Maio": "pendente", "Junho": "futuro", "Julho": "futuro", "Agosto": "futuro", "Setembro": "futuro", "Outubro": "futuro", "Novembro": "futuro", "Dezembro": "futuro" }
+            };
+
+            db.usuarios.push(novoAluno);
+            saveToStorage();
+            showNotification(`Aluno ${nome} matriculado com sucesso!`, "success");
             openModal('gerir-alunos');
         }
 
-        function excluirAluno(user) {
-            if(confirm("Deseja remover este aluno?")) {
-                db.usuarios = db.usuarios.filter(u => u.user !== user);
+        function editStudentForm(username) {
+            const student = db.usuarios.find(u => u.user === username);
+            if (!student) return;
+
+            const body = document.getElementById('modal-body');
+            body.innerHTML = `
+                <h3 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-edit mr-2 text-blue-600"></i>Editar Dados Cadastrais</h3>
+                <div class="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Login (Usuário)</label>
+                            <input type="text" id="edit-user" class="w-full border rounded-lg p-2 text-sm font-semibold text-blue-800" value="${student.user}">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Senha de Acesso</label>
+                            <input type="text" id="edit-pass" class="w-full border rounded-lg p-2 text-sm" value="${student.pass}">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Nome do Aluno</label>
+                        <input type="text" id="edit-nome" class="w-full border rounded-lg p-2 text-sm" value="${student.nome}">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Curso</label>
+                            <input type="text" id="edit-curso" class="w-full border rounded-lg p-2 text-sm" value="${student.curso}">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Turma</label>
+                            <input type="text" id="edit-turma" class="w-full border rounded-lg p-2 text-sm" value="${student.turma}">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">CPF</label>
+                            <input type="text" id="edit-cpf" class="w-full border rounded-lg p-2 text-sm" value="${student.documentos.cpf || ''}">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">RG</label>
+                            <input type="text" id="edit-rg" class="w-full border rounded-lg p-2 text-sm" value="${student.documentos.rg || ''}">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Endereço Completo</label>
+                        <input type="text" id="edit-rua" class="w-full border rounded-lg p-2 text-sm" value="${student.endereco.rua || ''}">
+                    </div>
+                    <button onclick="saveStudentEdits('${username}')" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold p-3 rounded-xl">Atualizar Dados</button>
+                </div>
+            `;
+        }
+
+        function saveStudentEdits(username) {
+            const idx = db.usuarios.findIndex(u => u.user === username);
+            if (idx === -1) return;
+
+            const newUser = document.getElementById('edit-user').value.trim();
+            const newPass = document.getElementById('edit-pass').value.trim();
+            const newNome = document.getElementById('edit-nome').value.trim();
+
+            if (!newUser || !newPass || !newNome) {
+                showNotification("Usuário, Senha e Nome do Aluno são campos obrigatórios!", "error");
+                return;
+            }
+
+            // Garante que o usuário novo não colida com outro já existente
+            if (newUser.toLowerCase() !== username.toLowerCase() && db.usuarios.some(u => u.user.toLowerCase() === newUser.toLowerCase())) {
+                showNotification("Esse login de usuário já está em uso!", "error");
+                return;
+            }
+
+            db.usuarios[idx].user = newUser;
+            db.usuarios[idx].pass = newPass;
+            db.usuarios[idx].nome = newNome;
+            db.usuarios[idx].curso = document.getElementById('edit-curso').value.trim();
+            db.usuarios[idx].turma = document.getElementById('edit-turma').value.trim();
+            db.usuarios[idx].documentos.cpf = document.getElementById('edit-cpf').value.trim();
+            db.usuarios[idx].documentos.rg = document.getElementById('edit-rg').value.trim();
+            db.usuarios[idx].endereco.rua = document.getElementById('edit-rua').value.trim();
+
+            saveToStorage();
+            showNotification("Ficha cadastral atualizada com sucesso!", "success");
+            openModal('gerir-alunos');
+        }
+
+        function removeStudent(username) {
+            const confirmed = confirm(`Tem certeza que deseja rescindir a matrícula e excluir a conta de ${username}?`);
+            if (confirmed) {
+                db.usuarios = db.usuarios.filter(u => u.user !== username);
                 saveToStorage();
+                showNotification("Cadastro de aluno desvinculado do sistema.");
                 openModal('gerir-alunos');
             }
         }
 
-        // --- LANÇAR NOTAS ---
-        function renderLancarNotas(container) {
-            container.innerHTML = `
-                <h2 class="text-xl font-bold mb-4 text-green-800 border-b pb-2">Notas</h2>
-                <div class="space-y-2">
-                    ${db.usuarios.filter(u => u.cargo === 'aluno').map(a => `
-                        <div onclick="formNotasAluno('${a.user}')" class="p-4 bg-white border rounded-xl flex justify-between items-center cursor-pointer">
-                            <span class="font-bold text-sm text-gray-700">${a.nome}</span>
-                            <i class="fas fa-edit text-green-400"></i>
-                        </div>
-                    `).join('')}
-                </div>`;
-        }
+        // --- FUNÇÕES DE APOIO: FREQUÊNCIA (ADMIN) ---
+        let currentEditingDay = 1;
+        function loadStudentAttendanceGrid() {
+            const username = document.getElementById('freq-select-student').value;
+            const student = db.usuarios.find(u => u.user === username);
+            if (!student) return;
 
-        function formNotasAluno(user) {
-            const a = db.usuarios.find(u => u.user === user);
-            const body = document.getElementById('modal-body');
-            body.innerHTML = `
-                <button onclick="openModal('lancar-notas')" class="text-blue-600 text-xs mb-4"><i class="fas fa-arrow-left"></i> Voltar</button>
-                <h3 class="font-bold mb-6 text-gray-800">Notas: ${a.nome}</h3>
-                <div class="space-y-4">
-                    ${Object.keys(a.notas).map(disc => `
-                        <div class="flex items-center justify-between gap-4 border-b pb-3">
-                            <span class="text-xs font-bold text-gray-600 uppercase w-32">${disc}</span>
-                            <select onchange="updateNotaDB('${user}', '${disc}', this.value)" class="p-2 border rounded-lg text-xs bg-gray-50">
-                                <option value="Cursando" ${a.notas[disc]==='Cursando'?'selected':''}>Cursando</option>
-                                ${[...Array(11).keys()].map(n => `<option value="${n}.0" ${a.notas[disc]==n+'.0'?'selected':''}>${n}.0</option>`).join('')}
-                            </select>
-                        </div>
-                    `).join('')}
-                </div>`;
-        }
+            const grid = document.getElementById('attendance-grid');
+            grid.innerHTML = "";
 
-        function updateNotaDB(user, disc, val) {
-            const a = db.usuarios.find(u => u.user === user);
-            a.notas[disc] = val;
-            saveToStorage(); // SALVA NO NAVEGADOR
-        }
-
-        // --- ALUNO: CARTEIRINHA ---
-        function renderCarteirinha(container) {
-            container.innerHTML = `
-                <h2 class="text-xl font-bold mb-4 text-blue-900">Carteira Digital</h2>
-                <div class="bg-blue-800 text-white p-6 rounded-3xl relative overflow-hidden shadow-2xl">
-                    <div class="flex items-center gap-4 mb-10">
-                        <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center border-2 border-white/30">
-                            <i class="fas fa-user-graduate text-3xl"></i>
-                        </div>
-                        <div>
-                            <h3 class="font-bold text-lg">${loggedUser.nome}</h3>
-                            <p class="text-[9px] uppercase tracking-widest opacity-60">RA: ${loggedUser.matricula}</p>
-                        </div>
-                    </div>
-                    <div class="bg-white p-3 w-40 h-40 mx-auto rounded-xl">
-                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${loggedUser.matricula}" class="w-full">
-                    </div>
-                    <div class="mt-8 pt-4 border-t border-white/20 flex justify-between items-center text-[10px] font-bold">
-                        <span>ESTUDANTE VÁLIDO</span>
-                        <span>2026/02</span>
-                    </div>
-                </div>`;
-        }
-
-        // --- NOTAS (ALUNO) ---
-        function renderNotasAluno(container) {
-            container.innerHTML = `
-                <h2 class="text-xl font-bold mb-6 text-green-800 border-b pb-2">Meu Desempenho</h2>
-                <div class="space-y-4">
-                    ${Object.entries(loggedUser.notas).map(([disc, valor]) => `
-                        <div class="flex justify-between items-center p-4 bg-white rounded-xl shadow-sm border">
-                            <span class="text-sm font-bold text-gray-600 uppercase">${disc}</span>
-                            <span class="font-black text-lg">${valor}</span>
-                        </div>
-                    `).join('')}
-                </div>`;
-        }
-
-        // --- CALENDÁRIO ---
-        function renderCalendario(container, canEdit) {
-            container.innerHTML = `
-                <h2 class="text-xl font-bold mb-4 text-purple-900">Agenda - Maio</h2>
-                <div class="grid grid-cols-7 gap-1 text-center font-bold text-[9px] mb-2 opacity-50">
-                    <div>D</div><div>S</div><div>T</div><div>Q</div><div>Q</div><div>S</div><div>S</div>
-                </div>
-                <div class="grid grid-cols-7 gap-1" id="cal-grid-render"></div>
-                <div id="event-info-box" class="mt-6 p-5 rounded-2xl hidden"></div>`;
-
-            const grid = document.getElementById('cal-grid-render');
-            for(let i=1; i<=31; i++) {
-                const dateKey = `2026-05-${i.toString().padStart(2, '0')}`;
-                const hasEv = db.eventos[dateKey];
+            // Cria células para 31 dias simulados
+            for (let i = 1; i <= 31; i++) {
+                const dayVal = student.frequencia[i] || "P";
                 const cell = document.createElement('div');
-                cell.className = `day-cell ${hasEv ? 'bg-purple-100 border-purple-300 font-bold has-event' : ''}`;
+                cell.className = `day-cell font-bold text-xs ${dayVal === 'P' ? 'freq-presente' : dayVal === 'F' ? 'freq-falta' : 'freq-atestado'}`;
                 cell.innerText = i;
-                cell.onclick = () => showEvent(dateKey, i, canEdit);
+                if (currentEditingDay === i) {
+                    cell.style.boxShadow = "0 0 0 3px #3b82f6";
+                }
+                cell.onclick = () => {
+                    currentEditingDay = i;
+                    loadStudentAttendanceGrid();
+                };
                 grid.appendChild(cell);
             }
         }
 
-        function showEvent(date, dia, canEdit) {
-            const box = document.getElementById('event-info-box');
-            box.classList.remove('hidden');
-            const ev = db.eventos[date];
+        function setAttendanceStatus(status) {
+            const username = document.getElementById('freq-select-student').value;
+            const idx = db.usuarios.findIndex(u => u.user === username);
+            if (idx === -1) return;
 
-            if(canEdit) {
-                box.className = "mt-6 p-5 bg-gray-100 border rounded-2xl";
-                box.innerHTML = `
-                    <h4 class="font-bold text-sm mb-3">Evento Dia ${dia}</h4>
-                    <input type="text" id="ev-t" class="w-full p-2 text-sm border rounded mb-2" value="${ev?ev.titulo:''}" placeholder="Título">
-                    <textarea id="ev-i" class="w-full p-2 text-xs border rounded mb-3" placeholder="Informações">${ev?ev.info:''}</textarea>
-                    <div class="flex gap-2">
-                        <button onclick="saveEvent('${date}')" class="bg-purple-600 text-white px-4 py-2 rounded-lg text-xs font-bold">Salvar</button>
-                        ${ev ? `<button onclick="delEvent('${date}')" class="bg-red-500 text-white px-4 py-2 rounded-lg text-xs font-bold">Excluir</button>` : ''}
-                    </div>`;
-            } else {
-                box.className = "mt-6 p-5 bg-white border border-purple-100 rounded-2xl";
-                box.innerHTML = ev ? `
-                    <h4 class="font-bold text-purple-900 text-lg">${ev.titulo}</h4>
-                    <p class="text-sm text-gray-600 mt-1">${ev.info}</p>` 
-                : `<p class="text-sm text-gray-400 italic">Sem eventos para hoje.</p>`;
+            db.usuarios[idx].frequencia[currentEditingDay] = status;
+            saveToStorage();
+            showNotification(`Frequência do dia ${currentEditingDay} alterada!`, "success");
+            loadStudentAttendanceGrid();
+        }
+
+        // --- FUNÇÕES DE APOIO: FREQUÊNCIA (ALUNO) ---
+        function renderStudentAttendanceCalendar() {
+            const grid = document.getElementById('student-attendance-grid');
+            grid.innerHTML = "";
+
+            for (let i = 1; i <= 31; i++) {
+                const dayVal = loggedUser.frequencia[i] || "P";
+                const cell = document.createElement('div');
+                cell.className = `day-cell font-bold text-xs ${dayVal === 'P' ? 'freq-presente' : dayVal === 'F' ? 'freq-falta' : 'freq-atestado'}`;
+                cell.innerText = i;
+                grid.appendChild(cell);
             }
         }
 
-        function saveEvent(d) {
-            const t = document.getElementById('ev-t').value;
-            const i = document.getElementById('ev-i').value;
-            if(!t) return;
-            db.eventos[d] = { titulo: t, info: i };
-            saveToStorage();
-            openModal('calendario-adm');
+        // --- FUNÇÕES DE APOIO: FINANCEIRO (ADMIN & ALUNO) ---
+        function loadStudentFinancePanel() {
+            const username = document.getElementById('fin-select-student').value;
+            const student = db.usuarios.find(u => u.user === username);
+            if (!student) return;
+
+            const container = document.getElementById('finance-status-list');
+            container.innerHTML = "";
+
+            Object.entries(student.mensalidades).forEach(([mes, status]) => {
+                const item = document.createElement('div');
+                
+                // Definição das marcações de cores e identificação visual de atrasos / quites
+                let borderClass = "";
+                let statusBadge = "";
+                
+                if (status === 'pago') {
+                    borderClass = "border-emerald-200 bg-emerald-50/40 text-emerald-950";
+                    statusBadge = `<span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase mr-2"><i class="fas fa-check mr-1"></i>Pago (Quite)</span>`;
+                } else if (status === 'pendente') {
+                    borderClass = "border-red-200 bg-red-50/40 text-red-950";
+                    statusBadge = `<span class="bg-red-100 text-red-800 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase mr-2 animate-pulse"><i class="fas fa-exclamation-triangle mr-1"></i>Em Atraso</span>`;
+                } else {
+                    borderClass = "border-gray-200 bg-gray-50 text-gray-500";
+                    statusBadge = `<span class="bg-gray-200 text-gray-600 text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase mr-2">Futuro</span>`;
+                }
+
+                item.className = `flex justify-between items-center p-3.5 border rounded-2xl transition-all ${borderClass}`;
+                
+                let selectHTML = `
+                    <select onchange="changePaymentStatus('${username}', '${mes}', this.value)" class="text-xs border p-1 rounded-lg bg-white text-gray-800 font-semibold shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        <option value="pago" ${status === 'pago' ? 'selected' : ''}>Marcar Pago</option>
+                        <option value="pendente" ${status === 'pendente' ? 'selected' : ''}>Marcar Pendente</option>
+                        <option value="futuro" ${status === 'futuro' ? 'selected' : ''}>Agendar Futuro</option>
+                    </select>
+                `;
+
+                item.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-sm">${mes}</span>
+                    </div>
+                    <div class="flex items-center">
+                        ${statusBadge}
+                        ${selectHTML}
+                    </div>
+                `;
+                container.appendChild(item);
+            });
         }
 
-        function delEvent(d) { 
-            delete db.eventos[d]; 
+        function changePaymentStatus(username, mes, newStatus) {
+            const idx = db.usuarios.findIndex(u => u.user === username);
+            if (idx === -1) return;
+
+            db.usuarios[idx].mensalidades[mes] = newStatus;
             saveToStorage();
-            openModal('calendario-adm'); 
+            showNotification(`Mensalidade de ${mes} alterada para ${newStatus}.`, "success");
+            loadStudentFinancePanel(); // Recarrega para pintar as cores corretas
         }
 
-        function renderFormSolicitacao(container) {
-            container.innerHTML = `
-                <h2 class="text-xl font-bold mb-4 text-blue-900">Solicitar Matrícula</h2>
-                <div class="space-y-4">
-                    <input type="text" id="v-nome" placeholder="Seu Nome" class="w-full p-4 border rounded-xl bg-gray-50 text-sm">
-                    <button onclick="sendSolicitacao()" class="w-full bg-blue-600 text-white p-4 rounded-xl font-bold uppercase text-sm">Enviar</button>
-                </div>`;
+        function mockPayment(mes) {
+            loggedUser.mensalidades[mes] = "pago";
+            saveToStorage();
+            showNotification(`Pagamento da mensalidade de ${mes} realizado com sucesso!`, "success");
+            openModal('financeiro-aluno');
         }
 
-        function sendSolicitacao() {
-            const n = document.getElementById('v-nome').value;
-            if(!n) return;
-            db.matriculasPendentes.push({ nome: n, data: '2026-05-20' });
+        // --- FUNÇÕES DE APOIO: NOTAS (ADMIN) ---
+        function loadStudentGradesInputs() {
+            const username = document.getElementById('grade-student-select').value;
+            const student = db.usuarios.find(u => u.user === username);
+            if (!student) return;
+
+            const container = document.getElementById('grade-subjects-container');
+            container.innerHTML = "";
+
+            const defaultSubjects = ["Matemática", "Gestão", "Inglês"];
+            defaultSubjects.forEach(sub => {
+                const gradeVal = (student.notes || student.notas || {})[sub] || "0.0";
+                const item = document.createElement('div');
+                item.className = "bg-gray-50 p-3 rounded-xl border";
+                item.innerHTML = `
+                    <label class="block text-[10px] uppercase font-bold text-gray-500 mb-1">${sub}</label>
+                    <input type="text" id="grade-val-${sub}" class="w-full text-center font-bold text-sm bg-white border p-1 rounded" value="${gradeVal}">
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function saveStudentGrades() {
+            const username = document.getElementById('grade-student-select').value;
+            const idx = db.usuarios.findIndex(u => u.user === username);
+            if (idx === -1) return;
+
+            const defaultSubjects = ["Matemática", "Gestão", "Inglês"];
+            if (!db.usuarios[idx].notas) db.usuarios[idx].notas = {};
+
+            defaultSubjects.forEach(sub => {
+                const val = document.getElementById(`grade-val-${sub}`).value.trim();
+                db.usuarios[idx].notas[sub] = val;
+            });
+
             saveToStorage();
-            alert("Enviado!");
+            showNotification("Boletim atualizado com êxito!", "success");
+        }
+
+        // --- FUNÇÕES DE APOIO: LIBERAÇÕES DE SAÍDA ANTECIPADA (ADMIN) ---
+        function renderEarlyExitsList() {
+            const container = document.getElementById('saida-list');
+            container.innerHTML = "";
+
+            if (db.autorizacoesSaida.length === 0) {
+                container.innerHTML = `<div class="text-center p-8 text-gray-400 text-sm">Nenhuma autorização de saída pendente hoje.</div>`;
+                return;
+            }
+
+            db.autorizacoesSaida.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-4 border rounded-2xl shadow-sm space-y-3";
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="font-extrabold text-gray-800 text-md block">${item.nome}</span>
+                            <span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold uppercase inline-block mt-1">${item.sala}</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-sm font-bold text-gray-700 block">${item.dia}</span>
+                            <span class="text-xs text-gray-500 font-semibold"><i class="fas fa-clock text-amber-500"></i> ${item.hora}</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-600 bg-gray-50 p-2.5 rounded-lg border border-dashed border-gray-200">
+                        <strong>Motivo:</strong> ${item.motivo}
+                    </p>
+                    <div class="pt-2">
+                        <div class="swipe-container" id="swipe-container-${index}">
+                            <div class="swipe-btn" id="swipe-btn-${index}">
+                                <i class="fas fa-chevron-right text-white"></i>
+                            </div>
+                            <span class="swipe-text text-xs uppercase tracking-wider">Arraste para autorizar</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+                initSwipeToConfirm(index);
+            });
+        }
+
+        function initSwipeToConfirm(index) {
+            setTimeout(() => {
+                const container = document.getElementById(`swipe-container-${index}`);
+                const btn = document.getElementById(`swipe-btn-${index}`);
+                if (!container || !btn) return;
+
+                const maxSwipe = container.clientWidth - btn.clientWidth - 8;
+                let startX = 0;
+                let currentX = 0;
+                let isDragging = false;
+
+                function startDrag(e) {
+                    isDragging = true;
+                    startX = (e.type === 'touchstart') ? e.touches[0].clientX : e.clientX;
+                    btn.style.transition = 'none';
+                }
+
+                function drag(e) {
+                    if (!isDragging) return;
+                    const x = (e.type === 'touchmove') ? e.touches[0].clientX : e.clientX;
+                    currentX = x - startX;
+                    if (currentX < 0) currentX = 0;
+                    if (currentX > maxSwipe) currentX = maxSwipe;
+                    btn.style.left = `${currentX + 4}px`;
+                }
+
+                function endDrag() {
+                    if (!isDragging) return;
+                    isDragging = false;
+                    btn.style.transition = 'left 0.2s ease-out';
+                    
+                    if (currentX >= maxSwipe - 15) {
+                        btn.style.left = `${maxSwipe + 4}px`;
+                        btn.style.backgroundColor = '#10b981';
+                        btn.innerHTML = `<i class="fas fa-check"></i>`;
+                        confirmEarlyExit(index);
+                    } else {
+                        btn.style.left = '4px';
+                        currentX = 0;
+                    }
+                }
+
+                // Mouse Events
+                btn.addEventListener('mousedown', startDrag);
+                window.addEventListener('mousemove', drag);
+                window.addEventListener('mouseup', endDrag);
+
+                // Touch Events
+                btn.addEventListener('touchstart', startDrag);
+                window.addEventListener('touchmove', drag, { passive: true });
+                window.addEventListener('touchend', endDrag);
+            }, 50);
+        }
+
+        function confirmEarlyExit(index) {
+            setTimeout(() => {
+                const removed = db.autorizacoesSaida.splice(index, 1)[0];
+                saveToStorage();
+                showNotification(`Saída de ${removed.nome} autorizada e liberada pela secretaria!`, "success");
+                renderEarlyExitsList();
+            }, 400);
+        }
+
+        // --- FUNÇÕES DE APOIO: SOLICITAR SAÍDA (ALUNO) ---
+        function submitLeaveRequest() {
+            const day = document.getElementById('leave-day').value;
+            const hour = document.getElementById('leave-hour').value;
+            const reason = document.getElementById('leave-reason').value.trim();
+
+            if (!reason) {
+                showNotification("Por favor, preencha o motivo da saída antecipada.", "error");
+                return;
+            }
+
+            const request = {
+                nome: loggedUser.nome,
+                sala: loggedUser.turma,
+                dia: day,
+                hora: hour,
+                motivo: reason
+            };
+
+            db.autorizacoesSaida.push(request);
+            saveToStorage();
+            showNotification("Solicitação de saída enviada à secretaria!", "success");
             closeModal();
         }
 
-        function renderMatriculasAgenda(container) {
-            container.innerHTML = `
-                <h2 class="text-xl font-bold mb-4 text-teal-800">Agenda</h2>
-                <div class="space-y-3">
-                    ${db.matriculasPendentes.map(s => `
-                        <div class="p-4 bg-teal-50 border rounded-xl">
-                            <p class="font-bold text-sm text-teal-900">${s.nome}</p>
-                        </div>
-                    `).join('')}
-                </div>`;
+        // --- FUNÇÕES DE APOIO: CALENDÁRIO ESCOLAR (ADMIN) ---
+        function renderAdminCalendar() {
+            const grid = document.getElementById('admin-calendar-grid');
+            if (!grid) return;
+            grid.innerHTML = "";
+
+            // Dias da Semana (Cabeçalho)
+            const weekdays = ["D", "S", "T", "Q", "Q", "S", "S"];
+            weekdays.forEach(day => {
+                const hCell = document.createElement('div');
+                hCell.className = "font-bold text-purple-900 text-xs py-1";
+                hCell.innerText = day;
+                grid.appendChild(hCell);
+            });
+
+            // Geração de 31 dias de Maio/2026
+            for (let i = 1; i <= 31; i++) {
+                const dateKey = `2026-05-${i < 10 ? '0' + i : i}`;
+                const event = db.eventos[dateKey];
+                
+                const cell = document.createElement('div');
+                cell.className = `day-cell ${event ? 'has-event bg-purple-100 text-purple-800 font-bold' : 'text-gray-700'}`;
+                cell.innerText = i;
+                cell.onclick = () => selectAdminCalendarDate(dateKey, i);
+                grid.appendChild(cell);
+            }
         }
 
-        function renderBiblioteca(container) {
-            container.innerHTML = `
-                <h2 class="text-xl font-bold mb-4 text-orange-600">Biblioteca</h2>
-                <div class="p-4 bg-gray-50 border rounded-xl flex justify-between items-center mb-2">
-                    <span class="text-sm font-medium">Apostila de Administração.pdf</span>
-                    <button class="bg-orange-500 text-white px-3 py-1 rounded-lg text-[10px]">VER</button>
-                </div>`;
+        function selectAdminCalendarDate(dateKey, dayNumber) {
+            document.getElementById('new-event-date').value = dateKey;
+            const infoBox = document.getElementById('admin-calendar-info');
+            const event = db.eventos[dateKey];
+
+            if (event) {
+                infoBox.innerHTML = `
+                    <div class="flex justify-between items-start bg-purple-100 p-3 rounded-lg border border-purple-200">
+                        <div>
+                            <span class="text-xs font-bold text-purple-900 block uppercase">Evento em ${dayNumber}/05</span>
+                            <span class="text-sm font-semibold text-gray-800 block">${event.titulo}</span>
+                            <p class="text-xs text-gray-500 mt-0.5">${event.info}</p>
+                        </div>
+                        <button onclick="removeSchoolEvent('${dateKey}')" class="text-red-500 text-xs hover:text-red-700 font-semibold p-1"><i class="fas fa-trash-alt"></i></button>
+                    </div>
+                `;
+            } else {
+                infoBox.innerHTML = `
+                    <span class="text-xs font-bold text-purple-800 block uppercase mb-1">Novo Evento em ${dayNumber}/05</span>
+                    <div class="flex gap-2">
+                        <input type="text" id="new-event-title" placeholder="Nome do Evento" class="border p-2 rounded-lg text-xs flex-1">
+                        <input type="hidden" id="new-event-date" value="${dateKey}">
+                        <button onclick="addNewSchoolEvent()" class="bg-purple-600 text-white px-3 py-2 text-xs font-bold rounded-lg"><i class="fas fa-plus"></i></button>
+                    </div>
+                `;
+            }
+        }
+
+        function addNewSchoolEvent() {
+            const date = document.getElementById('new-event-date').value;
+            const title = document.getElementById('new-event-title').value.trim();
+
+            if (!date || !title) {
+                showNotification("Preencha todos os campos do evento!", "error");
+                return;
+            }
+
+            db.eventos[date] = { titulo: title, info: "Atividade Institucional obrigatória." };
+            saveToStorage();
+            showNotification("Evento incluído ao planejamento oficial!", "success");
+            renderAdminCalendar();
+            selectAdminCalendarDate(date, parseInt(date.split('-')[2]));
+        }
+
+        function removeSchoolEvent(dateKey) {
+            delete db.eventos[dateKey];
+            saveToStorage();
+            showNotification("Evento escolar removido.");
+            renderAdminCalendar();
+            selectAdminCalendarDate(dateKey, parseInt(dateKey.split('-')[2]));
+        }
+
+        // --- FUNÇÕES DE APOIO: CALENDÁRIO ESCOLAR (ALUNO) ---
+        function renderStudentCalendar() {
+            const grid = document.getElementById('student-calendar-grid');
+            if (!grid) return;
+            grid.innerHTML = "";
+
+            const weekdays = ["D", "S", "T", "Q", "Q", "S", "S"];
+            weekdays.forEach(day => {
+                const hCell = document.createElement('div');
+                hCell.className = "font-bold text-purple-900 text-xs py-1";
+                hCell.innerText = day;
+                grid.appendChild(hCell);
+            });
+
+            for (let i = 1; i <= 31; i++) {
+                const dateKey = `2026-05-${i < 10 ? '0' + i : i}`;
+                const event = db.eventos[dateKey];
+
+                const cell = document.createElement('div');
+                cell.className = `day-cell ${event ? 'has-event bg-purple-100 text-purple-800 font-bold' : 'text-gray-700'}`;
+                cell.innerText = i;
+                cell.onclick = () => {
+                    const infoBox = document.getElementById('student-calendar-info');
+                    if (event) {
+                        infoBox.innerHTML = `
+                            <div class="bg-purple-100 p-3 rounded-xl border border-purple-200">
+                                <span class="text-xs font-bold text-purple-900 block uppercase">Dia ${i} de Maio</span>
+                                <span class="text-sm font-semibold text-gray-800 block">${event.titulo}</span>
+                                <p class="text-xs text-gray-500 mt-1">${event.info}</p>
+                            </div>
+                        `;
+                    } else {
+                        infoBox.innerHTML = `
+                            <p class="text-xs text-purple-900 text-center font-semibold">Dia ${i} de Maio sem atividades programadas.</p>
+                        `;
+                    }
+                };
+                grid.appendChild(cell);
+            }
+        }
+
+        // --- FUNÇÕES DE APOIO: AGENDAMENTOS DE MATRÍCULAS ---
+        function updateSchedHours() {
+            const diaSelected = document.getElementById('sched-dia').value;
+            const hourSelect = document.getElementById('sched-hora');
+            hourSelect.innerHTML = "";
+
+            if (!diaSelected) {
+                hourSelect.innerHTML = `<option value="">Selecione o Dia Primeiro</option>`;
+                return;
+            }
+
+            const slots = db.agendaMatriculas[diaSelected] || {};
+            let options = "";
+
+            Object.entries(slots).forEach(([hora, slot]) => {
+                if (slot.status === 'disponivel') {
+                    options += `<option value="${hora}">${hora} - Disponível</option>`;
+                } else if (slot.status === 'agendado') {
+                    options += `<option value="" disabled>${hora} - Ocupado</option>`;
+                } else {
+                    options += `<option value="" disabled>${hora} - Bloqueado</option>`;
+                }
+            });
+
+            if (options === "") {
+                options = `<option value="">Nenhum horário disponível para este dia</option>`;
+            }
+
+            hourSelect.innerHTML = options;
+        }
+
+        function confirmAdmissionScheduling() {
+            const nome = document.getElementById('sched-nome').value.trim();
+            const nasc = document.getElementById('sched-nasc').value;
+            const dia = document.getElementById('sched-dia').value;
+            const hora = document.getElementById('sched-hora').value;
+
+            if (!nome || !nasc || !dia || !hora) {
+                showNotification("Preencha todos os campos do agendamento!", "error");
+                return;
+            }
+
+            // Coleta documentos selecionados
+            const docsList = [];
+            if (document.getElementById('doc-rg').checked) docsList.push("rg");
+            if (document.getElementById('doc-cpf').checked) docsList.push("cpf");
+            if (document.getElementById('doc-vacina').checked) docsList.push("vacina");
+            if (document.getElementById('doc-historico').checked) docsList.push("historico");
+            if (document.getElementById('doc-fotos').checked) docsList.push("fotos");
+
+            db.agendaMatriculas[dia][hora] = {
+                status: "agendado",
+                aluno: {
+                    nome: nome,
+                    nascimento: nasc,
+                    documentos: docsList
+                }
+            };
+
+            saveToStorage();
+            showNotification(`Agendamento de matrícula confirmado para ${dia} às ${hora}!`, "success");
+            closeModal();
+        }
+
+        function renderAdmissionAppointments() {
+            const container = document.getElementById('admission-appointments-container');
+            container.innerHTML = "";
+
+            let hasApp = false;
+
+            Object.entries(db.agendaMatriculas).forEach(([dia, slots]) => {
+                const diaCard = document.createElement('div');
+                diaCard.className = "bg-gray-50 p-4 border rounded-2xl";
+                
+                let slotsHTML = "";
+                Object.entries(slots).forEach(([hora, info]) => {
+                    let statusBadge = "";
+                    let detailHTML = "";
+
+                    if (info.status === 'agendado') {
+                        hasApp = true;
+                        statusBadge = `<span class="bg-indigo-100 text-indigo-800 font-bold text-xs px-2 py-0.5 rounded-full">Agendado</span>`;
+                        detailHTML = `
+                            <div class="mt-2 text-xs text-gray-600 bg-white p-2.5 rounded border border-indigo-100">
+                                <p><strong>Interessado:</strong> ${info.aluno.nome}</p>
+                                <p><strong>Nascimento:</strong> ${info.aluno.nascimento.split('-').reverse().join('/')}</p>
+                                <p class="text-[10px] text-gray-400 mt-1">Docus: ${info.aluno.documentos.join(', ').toUpperCase()}</p>
+                                <button onclick="clearAdmissionSlot('${dia}', '${hora}')" class="text-red-500 hover:text-red-700 text-[11px] font-bold mt-2 inline-block uppercase"><i class="fas fa-undo mr-1"></i>Desmarcar Horário</button>
+                            </div>
+                        `;
+                    } else if (info.status === 'bloqueado') {
+                        statusBadge = `<span class="bg-gray-200 text-gray-500 font-bold text-xs px-2 py-0.5 rounded-full">Bloqueado</span>`;
+                        detailHTML = `<button onclick="toggleAdmissionSlotStatus('${dia}', '${hora}', 'disponivel')" class="text-xs text-blue-600 underline mt-1">Liberar Vaga</button>`;
+                    } else {
+                        statusBadge = `<span class="bg-emerald-100 text-emerald-800 font-bold text-xs px-2 py-0.5 rounded-full">Livre</span>`;
+                        detailHTML = `<button onclick="toggleAdmissionSlotStatus('${dia}', '${hora}', 'bloqueado')" class="text-xs text-red-500 underline mt-1">Bloquear Vaga</button>`;
+                    }
+
+                    slotsHTML += `
+                        <div class="border-b last:border-b-0 py-2.5">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-sm text-gray-700"><i class="fas fa-clock text-indigo-500 mr-1.5"></i>${hora}</span>
+                                ${statusBadge}
+                            </div>
+                            ${detailHTML}
+                        </div>
+                    `;
+                });
+
+                diaCard.innerHTML = `
+                    <span class="block text-xs font-bold text-indigo-900 uppercase border-b pb-1 mb-2"><i class="fas fa-calendar-day mr-1"></i>${dia}</span>
+                    <div class="divide-y">${slotsHTML}</div>
+                `;
+                container.appendChild(diaCard);
+            });
+
+            if (!hasApp) {
+                const alertCard = document.createElement('div');
+                alertCard.className = "bg-amber-50 border border-amber-200 text-amber-900 text-xs p-3.5 rounded-xl text-center mb-4";
+                alertCard.innerHTML = `<strong>Aviso:</strong> Nenhum responsável agendou atendimento pelos portões do portal ainda esta semana.`;
+                container.prepend(alertCard);
+            }
+        }
+
+        function clearAdmissionSlot(dia, hora) {
+            db.agendaMatriculas[dia][hora] = { status: "disponivel" };
+            saveToStorage();
+            showNotification(`Horário de ${dia} às ${hora} liberado de agendamentos.`, "success");
+            renderAdmissionAppointments();
+        }
+
+        function toggleAdmissionSlotStatus(dia, hora, targetStatus) {
+            db.agendaMatriculas[dia][hora] = { status: targetStatus };
+            saveToStorage();
+            showNotification(`Status do slot atualizado para ${targetStatus}.`, "success");
+            renderAdmissionAppointments();
+        }
+
+        // STARTUP
+        window.onload = function() {
+            // Garante início com login limpo
+            handleLogout();
         }
     </script>
 </body>
